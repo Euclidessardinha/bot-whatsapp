@@ -151,7 +151,12 @@ const puppeteerConfig = {
          * um container de 512 MB.
          */
         '--js-flags=--max-old-space-size=256'
-    ]
+    ],
+
+    // =================================================
+    // TIMEOUT DO PROTOCOLO CDP
+    // =================================================
+    protocolTimeout: 180000
 };
 
 
@@ -1166,16 +1171,16 @@ const logSessionDiagnostics = (eventName) => {
 
 
         console.log(
-            `🟡 ANTES DO client.initialize(): ${sessionName}`
-        );
+    `🟡 ANTES DO client.initialize(): ${sessionName} | CLIENT=${!!session.client} | STATUS=${session.status} | TIME=${Date.now()}`
+);
 
 
         await client.initialize();
 
 
         console.log(
-            `🟢 DEPOIS DO client.initialize(): ${sessionName}`
-        );
+    `🟢 DEPOIS DO client.initialize(): ${sessionName} | CLIENT=${!!session.client} | STATUS=${session.status} | TIME=${Date.now()}`
+);
 
     } catch (error) {
 
@@ -1236,6 +1241,127 @@ const logSessionDiagnostics = (eventName) => {
 }
 
 
+
+// =====================================================
+// AGUARDAR MODEL STORAGE DO WHATSAPP WEB
+// =====================================================
+
+async function waitForModelStorage(
+    client,
+    timeoutMs = 60000
+) {
+
+    const startTime =
+        Date.now();
+
+
+    console.log(
+        `⏳ Aguardando Model Storage do WhatsApp Web...`
+    );
+
+
+    while (
+        Date.now() - startTime <
+        timeoutMs
+    ) {
+
+        try {
+
+            const page =
+                client?.pupPage;
+
+
+            if (!page) {
+
+                console.log(
+                    `⏳ Model Storage: página ainda não disponível...`
+                );
+
+            } else {
+
+                const result =
+                    await page.evaluate(() => {
+
+                        try {
+
+                            const storageUtils =
+                                window.require(
+                                    'WAWebModelStorageUtils'
+                                );
+
+
+                            if (
+                                !storageUtils ||
+                                typeof storageUtils.getStorage !== 'function'
+                            ) {
+
+                                return {
+                                    ready: false,
+                                    reason: 'storage_utils_unavailable'
+                                };
+                            }
+
+
+                            const storage =
+                                storageUtils.getStorage();
+
+
+                            return {
+                                ready: !!storage
+                            };
+
+                        } catch (error) {
+
+                            return {
+                                ready: false,
+                                reason: String(
+                                    error?.message ||
+                                    error
+                                )
+                            };
+                        }
+                    });
+
+
+                if (result?.ready) {
+
+                    console.log(
+                        `✅ Model Storage PRONTO | ${sessionName} | TIME=${Date.now()}`
+                    );
+
+
+                    return true;
+                }
+
+
+                console.log(
+                    `⏳ Model Storage ainda não pronto | ${sessionName} | ${JSON.stringify(result)}`
+                );
+            }
+
+        } catch (error) {
+
+            console.log(
+                `⏳ Aguardando Model Storage | ${sessionName} | ${error.message}`
+            );
+        }
+
+
+        await new Promise(
+            resolve =>
+                setTimeout(resolve, 1000)
+        );
+    }
+
+
+    throw new Error(
+        `Timeout aguardando Model Storage do WhatsApp Web após ${timeoutMs / 1000}s.`
+    );
+}
+
+
+
+
 // =====================================================
 // GERAR CÓDIGO DE ASSOCIAÇÃO POR NÚMERO
 // =====================================================
@@ -1247,6 +1373,11 @@ async function requestSessionPairingCode(
 
     const session =
         sessions.get(sessionName);
+
+
+        console.log(
+    `🔎 PAIRING REQUEST | ${sessionName} | SESSION=${!!session} | CLIENT=${!!session?.client} | STATUS=${session?.status} | TIME=${Date.now()}`
+);
 
 
     if (
@@ -1310,10 +1441,29 @@ async function requestSessionPairingCode(
         );
 
 
-        const code =
-            await session.client.requestPairingCode(
-                cleanPhone
-            );
+        console.log(
+    `🚨 ANTES requestPairingCode | ${sessionName} | STATUS=${session.status} | TIME=${Date.now()}`
+);
+
+
+// =================================================
+// GARANTIR MODEL STORAGE PRONTO
+// =================================================
+
+console.log(
+    `🧪 TESTE DIRETO | chamando requestPairingCode agora | ${sessionName} | TIME=${Date.now()}`
+);
+
+const code =
+    await session.client.requestPairingCode(
+        cleanPhone
+    );
+
+console.log(
+    `🎯 TESTE DIRETO | requestPairingCode RETORNOU | ${sessionName} | CODE=${code} | TIME=${Date.now()}`
+);
+
+
 
 
         session.pairingCode =

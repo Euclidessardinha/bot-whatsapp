@@ -1593,6 +1593,10 @@ app.post(
     '/api/whatsapp/sessions/:sessionName/start',
     async (req, res) => {
 
+        console.log(
+    `🟣 START ROUTE RECEBIDA | session=${req.params.sessionName} | company=${req.companyId} | TIME=${Date.now()}`
+);
+
         try {
 
             const {
@@ -2065,9 +2069,10 @@ app.listen(
         );
 
 
-        await initializeWhatsappSessions();
+        //await initializeWhatsappSessions();
     }
 );
+
 
 
 // =====================================================
