@@ -51,6 +51,15 @@ function Layout() {
         icon: '🏢',
         label: 'Minha empresa'
     },
+
+
+    {
+    path: '/informacoes',
+    icon: '💡',
+    label: 'Informações da empresa'
+},
+
+
     {
         path: '/bot',
         icon: '🤖',

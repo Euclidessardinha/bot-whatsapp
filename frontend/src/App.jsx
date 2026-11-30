@@ -24,6 +24,7 @@ import Servicos from './pages/Servicos';
 import Onboarding from './pages/Onboarding';
 import Download from './pages/Download';
 import Admin from './pages/Admin';
+import Informacoes from './pages/Informacoes';
 
 
 function App() {
@@ -299,6 +300,9 @@ function App() {
 />
 
 
+                    
+
+
                 {/* =================================================
                     CADASTRO
                 ================================================= */}
@@ -386,6 +390,9 @@ function App() {
                         path="/empresa"
                         element={<Empresa />}
                     />
+
+                    <Route path="/informacoes" element={<Informacoes />} />
+
 
                     <Route
                         path="/bot"

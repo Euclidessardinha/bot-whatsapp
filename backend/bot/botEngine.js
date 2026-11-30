@@ -1,4 +1,5 @@
 ﻿const supabase = require('../lib/supabase');
+const { getConversationState, clearConversationState, touchConversationActivity, updateConversationState } = require('../services/conversationStateService');
 
 const {
     getBotSettings
@@ -518,69 +519,7 @@ function formatCart(
 }
 
 
-function addProductToCart(
-    cart,
-    product,
-    quantity
-) {
-
-    const existingItem =
-        cart.find(
-            item =>
-                item.product_id ===
-                product.product_id
-        );
-
-
-    if (
-        existingItem
-    ) {
-
-        existingItem.quantity +=
-            quantity;
-
-
-        existingItem.subtotal =
-            Number(
-                existingItem.unit_price
-            ) *
-            Number(
-                existingItem.quantity
-            );
-
-
-        return cart;
-    }
-
-
-    cart.push({
-
-        product_id:
-            product.product_id,
-
-        product_name:
-            product.product_name,
-
-        unit_price:
-            Number(
-                product.unit_price
-            ),
-
-        quantity,
-
-        subtotal:
-            Number(
-                product.unit_price
-            ) *
-            quantity
-    });
-
-
-    return cart;
-}
-
-
-function removeProductFromCart(
+function addProductToCart(    cart,    product,    quantity) {    const existingItem =        cart.find(            item =>                item.product_id ===                    product.product_id &&                (item.variant_id || null) ===                    (product.variant_id || null)        );    if (        existingItem    ) {        existingItem.quantity +=            quantity;        existingItem.subtotal =            Number(                existingItem.unit_price            ) *            Number(                existingItem.quantity            );        return cart;    }    cart.push({        product_id:            product.product_id,        product_name:            product.product_name,        variant_id:            product.variant_id || null,        variant_sku:            product.variant_sku || null,        variant_attributes:            Array.isArray(                product.variant_attributes            )                ? product.variant_attributes                : [],        unit_price:            Number(                product.unit_price            ),        quantity,        subtotal:            Number(                product.unit_price            ) *            quantity    });    return cart;}function removeProductFromCart(
     cart,
     index
 ) {
@@ -1324,28 +1263,7 @@ function getIntelligenceQuantity(
  * =========================================================
  */
 
-function createProductContext(product) {
-
-    if (!product) {
-        return null;
-    }
-
-    return {
-        product_id:
-            product.product_id || product.id,
-
-        product_name:
-            product.product_name || product.name,
-
-        unit_price:
-            Number(
-                product.unit_price ?? product.price ?? 0
-            )
-    };
-}
-
-
-function getLastProduct(context) {
+function createProductContext(product, variant = null) {    if (!product) {        return null;    }    const variantId =        variant?.id || null;    const variantAttributes =        Array.isArray(variant?.attributes)            ? variant.attributes            : [];    const unitPrice =        variant            ? Number(                variant.price ??                variant.unit_price ??                product.unit_price ??                product.price ??                0            )            : Number(                product.unit_price ??                product.price ??                0            );    return {        product_id:            product.product_id || product.id,        product_name:            product.product_name || product.name,        variant_id:            variantId,        variant_sku:            variant?.sku || null,        variant_attributes:            variantAttributes,        unit_price:            unitPrice    };}function getLastProduct(context) {
 
     if (
         context?.lastProduct
@@ -1666,13 +1584,26 @@ async function processAddProductActions(
     // Primeiro resolve TODOS os produtos.
     // Só depois altera o carrinho.
     for (const action of addActions) {
-        const product =
-            await resolveProductCandidate(
-                companyId,
-                action.candidate
-            );
 
-        if (!product) {
+    const contextualQuantity =
+        extractContextualQuantity(
+            action.candidate
+        );
+
+    const isContextualAdd =
+        /^mais\b/i.test(
+            String(action.candidate || '').trim()
+        ) &&
+        context?.lastProduct?.product_id;
+
+    const product = isContextualAdd
+        ? context.lastProduct
+        : await resolveProductCandidate(
+            companyId,
+            action.candidate
+        );
+
+    if (!product) {
             console.warn(
                 '⚠️ Ação add_product não pôde ser resolvida:',
                 {
@@ -1703,13 +1634,16 @@ async function processAddProductActions(
         }
 
         const actionQuantity =
-            Number(action.quantity);
+    Number(action.quantity);
 
-        const quantity =
-            Number.isFinite(actionQuantity) &&
-            actionQuantity > 0
-                ? actionQuantity
-                : 1;
+const quantity =
+    contextualQuantity ||
+    (
+        Number.isFinite(actionQuantity) &&
+        actionQuantity > 0
+            ? actionQuantity
+            : 1
+    );
 
         resolvedProducts.push({
             productContext,
@@ -1932,6 +1866,39 @@ async function processMessage(
     const businessType =
         company.business_type || 'other';
 
+    /**
+     * =====================================================
+     * INFORMAÇÕES DISPONÍVEIS DA EMPRESA
+     * =====================================================
+     *
+     * O Knowledge Engine apenas interpreta a pergunta.
+     * A origem dos dados continua no botEngine e sempre
+     * isolada pelo companyId do tenant ativo.
+     * =====================================================
+     */
+
+    const companyInformationResult =
+        await supabase
+            .from('company_information')
+            .select('name, value, available')
+            .eq('company_id', companyId)
+            .eq('available', true);
+
+    if (
+        companyInformationResult.error
+    ) {
+
+        console.error(
+            '❌ Erro ao carregar company_information:',
+            companyInformationResult.error
+        );
+
+        return null;
+    }
+
+    const availableCompanyInformation =
+        companyInformationResult.data || [];
+
 
     /**
      * =====================================================
@@ -1947,7 +1914,9 @@ async function processMessage(
 
             state,
 
-            context
+            context,
+
+            availableCompanyInformation
         });
 
 
@@ -1959,6 +1928,9 @@ async function processMessage(
 
     const entities =
         intelligence.entities || {};
+
+
+
 
 
     let productCandidate =
@@ -2234,7 +2206,70 @@ if (
     }
 
 
-    /**
+     /**
+ * =====================================================
+ * COMPANY INFORMATION
+ * =====================================================
+ */
+
+const companyInformationQuery =
+    entities.companyInformationQuery ||
+    null;
+
+if (
+    companyInformationQuery &&
+    Number(companyInformationQuery.confidence || 0) >= 0.70 &&
+    companyInformationQuery.topic
+) {
+
+    const companyInformationTopic =
+        String(companyInformationQuery.topic)
+            .trim()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+
+    const result =
+        await supabase
+            .from('company_information')
+            .select('name, value, available')
+            .eq('company_id', companyId)
+            .eq('available', true);
+
+    if (result.error) {
+
+        console.error(
+            '❌ Erro ao buscar company_information:',
+            result.error
+        );
+
+        return null;
+    }
+
+    const companyInformation =
+        (result.data || []).find((info) => {
+
+            const normalizedName =
+                String(info?.name || '')
+                    .trim()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase();
+
+            return (
+                normalizedName ===
+                companyInformationTopic
+            );
+        });
+
+    if (!companyInformation) {
+        return null;
+    }
+
+    return companyInformation.value || null;
+}
+
+/**
  * =====================================================
  * SAUDAÃ‡ÃƒO
  * =====================================================
@@ -2322,25 +2357,20 @@ if (
      */
 
     if (
-        state !== 'idle' &&
-        shouldInterruptConversation(intent) &&
-        state !== 'service_request' &&
-        !(
-            state === 'cart_menu' &&
-            compositeCartAction
-        )
-    ) {
-
+    state !== 'idle' &&
+    intelligence.topicChange === true &&
+    shouldInterruptConversation(intent) &&
+    !(
+        state === 'cart_menu' &&
+        compositeCartAction
+    )
+) {
         console.log(
             `ðŸ”„ Interrompendo fluxo "${state}" ` +
             `para tratar "${intent}".`
         );
 
 
-        await clearConversationState(
-            companyId,
-            conversationId
-        );
 
 
         state = 'idle';
@@ -7571,20 +7601,7 @@ const quantity =
      * =====================================================
      */
 
-    return (
-        'ðŸ¤” Desculpe, nÃ£o entendi.\n\n' +
-
-        'Pode escrever de vÃ¡rias formas, por exemplo:\n\n' +
-
-        'â€¢ OlÃ¡\n' +
-        'â€¢ Bom dia\n' +
-        'â€¢ Quero ver o menu\n' +
-        'â€¢ Quero fazer um pedido\n' +
-        'â€¢ Onde ficam?\n' +
-        'â€¢ Quero falar com um atendente\n\n' +
-
-        'Ou envie *OlÃ¡* para ver as opÃ§Ãµes disponÃ­veis.'
-    );
+    return null;
 }
 
 
@@ -7598,6 +7615,10 @@ module.exports = {
     processMessage,
     getCompany
 };
+
+
+
+
 
 
 

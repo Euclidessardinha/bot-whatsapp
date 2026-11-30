@@ -138,6 +138,119 @@ const ACTIVE_STATES = new Set([
 
 
 // =========================================================
+// DOMÍNIOS DOS FLUXOS
+// =========================================================
+
+const FLOW_DOMAINS = {
+
+    product: new Set([
+        'MENU',
+        'ORDER',
+        'PRICE'
+    ]),
+
+    service: new Set([
+        'SERVICE',
+        'SERVICE_REQUEST'
+    ]),
+
+    confirmation: new Set([
+        'CONFIRM',
+        'DENY',
+        'CANCEL'
+    ]),
+
+    interruption: new Set([
+        'LOCATION',
+        'HOURS',
+        'HUMAN',
+        'HELP'
+    ])
+
+};
+
+
+// =========================================================
+// DOMÍNIO DO ESTADO
+// =========================================================
+
+function getStateDomain(state) {
+
+    const normalizedState =
+        String(state || 'idle')
+            .trim()
+            .toLowerCase();
+
+    if (
+        [
+            'viewing_menu',
+            'product_menu',
+            'waiting_product',
+            'viewing_product',
+            'waiting_quantity',
+            'cart_menu',
+            'editing_cart',
+            'editing_cart_item'
+        ].includes(normalizedState)
+    ) {
+        return 'product';
+    }
+
+    if (
+        [
+            'viewing_services',
+            'viewing_service',
+            'service_request'
+        ].includes(normalizedState)
+    ) {
+        return 'service';
+    }
+
+    if (
+        normalizedState === 'confirming_order'
+    ) {
+        return 'confirmation';
+    }
+
+    return null;
+}
+
+
+// =========================================================
+// DETECTA MUDANÇA DE ASSUNTO
+// =========================================================
+
+function isTopicChange(intent, state) {
+
+    const normalizedIntent =
+        String(intent || 'UNKNOWN')
+            .trim()
+            .toUpperCase();
+
+    const stateDomain =
+        getStateDomain(state);
+
+    if (!stateDomain) {
+        return false;
+    }
+
+    for (const [domain, intents] of Object.entries(FLOW_DOMAINS)) {
+
+        if (
+            intents.has(normalizedIntent) &&
+            domain !== stateDomain
+        ) {
+            return true;
+        }
+
+    }
+
+    return false;
+}
+
+
+
+// =========================================================
 // RESOLUÇÃO DA SITUAÇÃO
 // =========================================================
 
@@ -227,5 +340,7 @@ module.exports = {
     situations,
     getSituation,
     intentMap,
-    ACTIVE_STATES
+    ACTIVE_STATES,
+    getStateDomain,
+    isTopicChange
 };

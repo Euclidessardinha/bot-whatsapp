@@ -1,0 +1,364 @@
+.informacoes-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px;
+    box-sizing: border-box;
+}
+
+.informacoes-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.informacoes-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    opacity: 0.55;
+}
+
+.informacoes-header h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.informacoes-header p {
+    margin: 10px 0 0;
+    max-width: 650px;
+    line-height: 1.6;
+    opacity: 0.65;
+}
+
+.informacoes-primary-button,
+.informacoes-secondary-button {
+    border: 0;
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.informacoes-primary-button {
+    background: #25d366;
+    color: #07110b;
+}
+
+.informacoes-primary-button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+}
+
+.informacoes-primary-button:disabled,
+.informacoes-secondary-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.informacoes-secondary-button {
+    background: rgba(255, 255, 255, 0.07);
+    color: inherit;
+}
+
+.informacoes-secondary-button:hover {
+    background: rgba(255, 255, 255, 0.11);
+}
+
+.informacoes-alert {
+    padding: 13px 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.informacoes-alert-error {
+    background: rgba(255, 80, 80, 0.12);
+    border: 1px solid rgba(255, 80, 80, 0.2);
+}
+
+.informacoes-alert-success {
+    background: rgba(37, 211, 102, 0.1);
+    border: 1px solid rgba(37, 211, 102, 0.2);
+}
+
+.informacoes-loading {
+    padding: 60px 20px;
+    text-align: center;
+    opacity: 0.6;
+}
+
+.informacoes-form-card {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 28px;
+    background: rgba(255, 255, 255, 0.025);
+    margin-bottom: 30px;
+}
+
+.informacoes-form-header {
+    margin-bottom: 26px;
+}
+
+.informacoes-form-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.informacoes-form-header p {
+    margin: 7px 0 0;
+    opacity: 0.6;
+    font-size: 14px;
+}
+
+.informacoes-field {
+    margin-bottom: 22px;
+}
+
+.informacoes-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.informacoes-field input,
+.informacoes-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 13px 14px;
+    background: rgba(0, 0, 0, 0.18);
+    color: inherit;
+    font: inherit;
+    outline: none;
+}
+
+.informacoes-field input:focus,
+.informacoes-field textarea:focus {
+    border-color: rgba(37, 211, 102, 0.65);
+}
+
+.informacoes-field textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.informacoes-field span {
+    display: block;
+    margin-top: 7px;
+    font-size: 12px;
+    opacity: 0.48;
+}
+
+.informacoes-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 10px 0 26px;
+    cursor: pointer;
+}
+
+.informacoes-checkbox input {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+}
+
+.informacoes-checkbox span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.informacoes-checkbox strong {
+    font-size: 14px;
+}
+
+.informacoes-checkbox small {
+    opacity: 0.5;
+    font-size: 12px;
+}
+
+.informacoes-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.informacoes-section-heading {
+    margin-bottom: 18px;
+}
+
+.informacoes-section-heading h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.informacoes-section-heading span {
+    display: block;
+    margin-top: 5px;
+    font-size: 13px;
+    opacity: 0.5;
+}
+
+.informacoes-list {
+    display: grid;
+    gap: 14px;
+}
+
+.informacao-card {
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.025);
+    transition: 0.2s ease;
+}
+
+.informacao-card:hover {
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.informacao-card-disabled {
+    opacity: 0.58;
+}
+
+.informacao-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.informacao-card-title {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.informacao-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(37, 211, 102, 0.1);
+    font-size: 18px;
+}
+
+.informacao-card-title h3 {
+    margin: 0;
+    font-size: 16px;
+}
+
+.informacao-status {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 11px;
+}
+
+.informacao-status.available {
+    color: #25d366;
+}
+
+.informacao-status.unavailable {
+    opacity: 0.5;
+}
+
+.informacao-actions {
+    display: flex;
+    gap: 5px;
+}
+
+.informacao-actions button {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    color: inherit;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.informacao-actions button:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.informacao-card-value {
+    margin-top: 18px;
+    padding: 15px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.14);
+    line-height: 1.6;
+    font-size: 14px;
+    white-space: pre-wrap;
+}
+
+.informacoes-empty {
+    padding: 70px 30px;
+    text-align: center;
+    border: 1px dashed rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+}
+
+.informacoes-empty-icon {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.informacoes-empty h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.informacoes-empty p {
+    max-width: 620px;
+    margin: 10px auto 24px;
+    line-height: 1.6;
+    font-size: 14px;
+    opacity: 0.58;
+}
+
+@media (max-width: 700px) {
+    .informacoes-page {
+        padding: 20px;
+    }
+
+    .informacoes-header {
+        flex-direction: column;
+    }
+
+    .informacoes-primary-button {
+        width: 100%;
+    }
+
+    .informacao-card-top {
+        flex-direction: column;
+    }
+
+    .informacao-actions {
+        width: 100%;
+    }
+
+    .informacao-actions button {
+        flex: 1;
+    }
+
+    .informacoes-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .informacoes-form-actions button {
+        width: 100%;
+    }
+}

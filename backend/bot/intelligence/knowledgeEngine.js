@@ -5,12 +5,15 @@ const {
 } = require('../../services/intentService');
 
 const {
-    getSituation
+    getSituation,
+    isTopicChange
 } = require('./situations');
 
 const {
     getBehavior
 } = require('./behaviors');
+
+const { matchSemanticTopic } = require('./semantic/semanticMatcher');
 
 /**
  * =========================================================
@@ -3591,6 +3594,8 @@ function extractMultipleAddCandidates(text) {
 
         const genericPatterns = [
 
+            /^(e\s+)?(quero|queria|vou querer|manda|mandar|adiciona|adicionar|add|acrescenta|acrescentar|coloca|colocar|pode adicionar|pode colocar|quero pedir|queria pedir|peço|peco|pede|pedir)$/i, // conversational-only-filter
+
             /^ver\b/i,
             /^mostrar\b/i,
             /^mostra\b/i,
@@ -3814,7 +3819,9 @@ const hasEditIntent =
     );
 
 const multipleAddActions =
-    !hasRemovalIntent && !hasEditIntent
+    intent === 'UNKNOWN' &&
+    !hasRemovalIntent &&
+    !hasEditIntent
         ? detectMultipleAddActions(normalized)
         : [];
 
@@ -3837,16 +3844,7 @@ if (
      * =====================================================
      */
 
-    const parts =
-        normalized
-            .split(
-                /\s+(?:e|tambem|também|mas)\s+/i
-            )
-            .map(
-                part =>
-                    part.trim()
-            )
-            .filter(Boolean);
+    const parts = normalized .split( /\s+(?:e|tambem|também|mas)\s+/i ) .map( part => part .replace(/^(e|tambem|também|mas)\s+/i, '') .trim() ) .filter(Boolean);
 
 
     const segments =
@@ -4058,13 +4056,31 @@ if (
          * =================================================
          */
 
+        const segmentWithoutConnector =
+            segment
+                .replace(/^(e|tambem|também|mas)\s+/i, '')
+                .trim();
+
+        const continuationMatch =
+            segmentWithoutConnector.match(/^mais\s+(.+)$/i);
+
+        const isContinuationAdd =
+            Boolean(continuationMatch) &&
+            extractQuantity(segmentWithoutConnector) !== null;
+
+        const addSegment =
+            isContinuationAdd
+                ? continuationMatch[1].trim()
+                : segmentWithoutConnector;
+
         if (
-            isAddAction(segment)
+            isAddAction(addSegment) ||
+            isContinuationAdd
         ) {
 
             let candidate =
                 cleanItemCandidate(
-                    segment
+                    addSegment
                 );
 
 
@@ -4079,7 +4095,7 @@ if (
 
                     quantity:
                         extractQuantity(
-                            segment
+                            addSegment
                         )
 
                 });
@@ -4331,6 +4347,8 @@ function resolveContextualIntent({
 }
 
 
+
+
 /**
  * =========================================================
  * ANALISAR MENSAGEM
@@ -4340,7 +4358,8 @@ function resolveContextualIntent({
 function analyzeMessage({
     message,
     state = 'idle',
-    context = {}
+    context = {},
+    availableCompanyInformation = context.availableCompanyInformation || []
 }) {
 
     const originalMessage =
@@ -4484,6 +4503,13 @@ if (
         });
 
 
+     const topicChange =
+        isTopicChange(
+            resolved.intent,
+            state
+    );   
+
+
     /**
      * =====================================================
      * ENTIDADES BÁSICAS
@@ -4562,6 +4588,13 @@ const productAttributeQuery =
     detectProductAttributeQuery(
         intentMessage
     );    
+
+
+const companyInformationQuery =
+    detectCompanyInformationQuery(
+        intentMessage,
+        availableCompanyInformation
+    );
 
 
 
@@ -4650,6 +4683,18 @@ const productAttributeQuery =
             action =>
                 action.candidate
         );
+
+    if (
+        resolved.intent === 'UNKNOWN' &&
+        compoundActions.length === 1 &&
+        addProductActions.length === 1
+    ) {
+
+        resolved.intent = 'ORDER';
+        resolved.confidence = 0.95;
+        resolved.source = 'action';
+
+    }
 
 
     const hasMultipleProductCandidates =
@@ -4890,6 +4935,7 @@ const productAttributeQuery =
 
         situation:
             situation.key,
+            topicChange,
 
 
         /**
@@ -5021,6 +5067,12 @@ const productAttributeQuery =
 
 productAttributeQuery,
 
+            /**
+             * Consulta de informação da empresa.
+             */
+
+            companyInformationQuery,
+
 
             /**
              * Produto antigo em substituição.
@@ -5086,6 +5138,22 @@ productAttributeQuery,
  * =========================================================
  */
 
+const COMPANY_INFORMATION_QUERY_PATTERNS = [
+
+    {
+        key: 'entrega',
+
+        patterns: [
+            /\b(?:voc[eê]s\s+)?faz(?:em|emos)?\s+entregas?\b/i,
+            /\b(?:voc[eê]s\s+)?tem(?:os)?\s+entregas?\b/i,
+            /\b(?:voc[eê]s\s+)?tem(?:os)?\s+delivery\b/i,
+            /\b(?:voc[eê]s\s+)?faz(?:em|emos)?\s+delivery\b/i,
+            /\b(?:voc[eê]s\s+)?entregam\b/i
+        ]
+    }
+
+];
+
 const ATTRIBUTE_QUERY_PATTERNS = [
 
     {
@@ -5129,9 +5197,943 @@ const ATTRIBUTE_QUERY_PATTERNS = [
 
 /**
  * =========================================================
- * DETECTAR CONSULTA DE ATRIBUTO
+ * DETECTAR CONSULTA DE INFORMAÇÃO DA EMPRESA
+ * =========================================================
+ *
+ * A empresa pode cadastrar qualquer atributo:
+ *
+ *   Entrega
+ *   Horário
+ *   Endereço
+ *   Estacionamento
+ *   Forma de pagamento
+ *   Área de atendimento
+ *   Documentos necessários
+ *   Responsável técnico
+ *   etc.
+ *
+ * O Knowledge Engine NÃO conhece esses atributos
+ * antecipadamente.
+ *
+ * Ele recebe availableCompanyInformation e utiliza
+ * dinamicamente os nomes cadastrados pela empresa.
+ *
+ * A resolução do valor real continua nas camadas
+ * superiores, respeitando company_id.
  * =========================================================
  */
+
+function detectCompanyInformationQuery(
+    text,
+    availableCompanyInformation = []
+) {
+
+    const normalizedText =
+        normalizeForComparison(text);
+
+    if (!normalizedText) {
+        return null;
+    }
+
+    if (!Array.isArray(availableCompanyInformation)) {
+        return null;
+    }
+
+
+    /**
+     * -----------------------------------------------------
+     * NORMALIZAR TOKENS
+     * -----------------------------------------------------
+     */
+
+    const textTokens =
+        normalizedText
+            .split(/\s+/)
+            .filter(Boolean);
+
+
+    /**
+     * -----------------------------------------------------
+     * STOPWORDS
+     * -----------------------------------------------------
+     *
+     * Palavras muito comuns não ajudam a identificar
+     * o atributo da empresa.
+     * -----------------------------------------------------
+     */
+
+    const STOPWORDS = new Set([
+        'a',
+        'as',
+        'ao',
+        'aos',
+        'com',
+        'como',
+        'da',
+        'das',
+        'de',
+        'do',
+        'dos',
+        'e',
+        'em',
+        'eu',
+        'ha',
+        'há',
+        'me',
+        'na',
+        'nas',
+        'no',
+        'nos',
+        'o',
+        'os',
+        'para',
+        'por',
+        'qual',
+        'quais',
+        'que',
+        'se',
+        'um',
+        'uma',
+        'umas',
+        'uns',
+        'vocês',
+        'voces',
+        'voce',
+        'você',
+        'tem',
+        'têm',
+        'temos',
+        'tenho',
+        'são',
+        'sao'
+    ]);
+
+
+    /**
+     * -----------------------------------------------------
+     * REDUZIR TOKEN
+     * -----------------------------------------------------
+     *
+     * Não é um stemmer linguístico completo.
+     *
+     * É apenas uma normalização leve para reconhecer
+     * variações muito próximas de uma mesma palavra.
+     * -----------------------------------------------------
+     */
+
+    function reduceToken(token) {
+
+        let value =
+            String(token || '')
+                .trim()
+                .toLowerCase();
+
+        if (!value) {
+            return '';
+        }
+
+
+        /**
+         * Plural simples.
+         */
+
+        if (
+            value.length > 5 &&
+            value.endsWith('s')
+        ) {
+            value =
+                value.slice(0, -1);
+        }
+
+
+        /**
+         * Algumas terminações comuns do português.
+         *
+         * Mantemos pelo menos 4 caracteres para evitar
+         * reduzir palavras pequenas demais.
+         */
+
+        const suffixes = [
+            'mente',
+            'ções',
+            'ção',
+            'ções',
+            'amentos',
+            'imentos',
+            'amento',
+            'imento',
+            'amentos',
+            'imentos',
+            'ando',
+            'endo',
+            'indo',
+            'ados',
+            'idos',
+            'adas',
+            'idas',
+            'ar',
+            'er',
+            'ir'
+        ];
+
+        for (const suffix of suffixes) {
+
+            if (
+                value.endsWith(suffix) &&
+                value.length - suffix.length >= 4
+            ) {
+
+                value =
+                    value.slice(
+                        0,
+                        value.length - suffix.length
+                    );
+
+                break;
+            }
+        }
+
+        return value;
+    }
+
+
+    /**
+     * -----------------------------------------------------
+     * TOKENS SIGNIFICATIVOS DO ATRIBUTO
+     * -----------------------------------------------------
+     */
+
+    function getMeaningfulTokens(value) {
+    return normalizeForComparison(value)
+        .split(/\s+/)
+        .map(reduceToken)
+        .filter(Boolean)
+        .filter(token => !STOPWORDS.has(token));
+}
+
+const VALUE_GENERIC_TOKENS = new Set([
+    'funciona',
+    'funcion',
+    'faz',
+    'fazem',
+    'fazemos',
+    'fazer',
+    'tem',
+    'tenho',
+    'temos',
+    'pode',
+    'podem',
+    'posso',
+    'podemos',
+    'quero',
+    'quer',
+    'querem',
+    'aceita',
+    'aceitam',
+    'aceitamos',
+    'atende',
+    'atendem',
+    'atendimento',
+    'atend',
+    'como',
+    'quando',
+    'onde',
+    'qual',
+    'quais',
+    'quanto',
+    'quanto',
+    'tempo'
+]);
+
+const meaningfulTextTokens = getMeaningfulTokens(normalizedText);
+
+
+    /** 
+     * -----------------------------------------------------
+     * COMPARAR UM ATRIBUTO
+     * -----------------------------------------------------
+     */
+
+    const candidates = [];
+
+
+    for (const information of availableCompanyInformation) {
+
+        if (!information) {
+            continue;
+        }
+
+
+        const topic =
+            typeof information === 'string'
+                ? information
+                : information.name;
+
+
+        if (
+            typeof topic !== 'string' ||
+            !topic.trim()
+        ) {
+            continue;
+        }
+
+
+        const normalizedTopic =
+            normalizeForComparison(topic);
+
+
+        if (!normalizedTopic) {
+            continue;
+        }
+
+
+        /**
+         * -------------------------------------------------
+         * 1. CORRESPONDÊNCIA EXATA DO NOME
+         * -------------------------------------------------
+         *
+         * Ex:
+         *
+         * atributo:
+         *   "Área de atendimento"
+         *
+         * pergunta:
+         *   "qual é a área de atendimento?"
+         *
+         * Também funciona para:
+         *
+         *   "vocês fazem entregas?"
+         *
+         * atributo:
+         *   "Entrega"
+         * -------------------------------------------------
+         */
+
+        if (
+            normalizedText === normalizedTopic ||
+            normalizedText.includes(normalizedTopic)
+        ) {
+
+            candidates.push({
+                topic,
+                confidence: 0.98,
+                reason: 'exact_topic'
+            });
+
+            continue;
+        }
+
+
+        /**
+ * -------------------------------------------------
+ * 2. CORRESPONDÊNCIA SEMÂNTICA
+ * -------------------------------------------------
+ *
+ * Quando o cliente não usa o mesmo nome do atributo,
+ * tentamos identificar o tópico através do significado
+ * da pergunta.
+ *
+ * Ex:
+ *
+ * atributo:
+ *   "Forma de pagamento"
+ *
+ * pergunta:
+ *   "Como posso pagar?"
+ *
+ * atributo:
+ *   "Área de atendimento"
+ *
+ * pergunta:
+ *   "Vocês atendem em Sofala?"
+ *
+ * A semântica é global.
+ * O atributo continua vindo da empresa.
+ * -------------------------------------------------
+ */
+
+const semanticResult =
+    matchSemanticTopic({
+        topic,
+        text: normalizedText,
+        textTokens,
+        normalizedTopic
+    });
+
+
+if (semanticResult.matched) {
+
+    candidates.push({
+
+        topic,
+
+        confidence:
+            semanticResult.confidence,
+
+        reason:
+            semanticResult.reason,
+
+        evidence:
+            semanticResult.evidence
+
+    });
+}
+
+
+        /**
+         * -------------------------------------------------
+         * 2. COMPARAÇÃO POR TOKENS
+         * -------------------------------------------------
+         */
+
+        const topicTokens =
+            getMeaningfulTokens(topic);
+
+
+        if (!topicTokens.length) {
+            continue;
+        }
+
+
+        const matchedTokens = [];
+
+
+        const value = typeof information === 'object'
+    ? information.value
+    : null;
+
+const valueTokens = getMeaningfulTokens(value);
+
+const valueMatchedTokens = [];
+
+if (valueTokens.length && meaningfulTextTokens.length) {
+    for (const textToken of meaningfulTextTokens) {
+        if (!textToken || textToken.length < 4) continue;
+        if (VALUE_GENERIC_TOKENS.has(textToken)) continue;
+
+        const found = valueTokens.some(valueToken => {
+            if (!valueToken) return false;
+
+            if (valueToken === textToken) {
+                return true;
+            }
+
+            if (
+                valueToken.length >= 4 &&
+                textToken.length >= 4
+            ) {
+                if (
+                    valueToken.includes(textToken) ||
+                    textToken.includes(valueToken)
+                ) {
+                    return true;
+                }
+
+                const textSingular =
+                    textToken.endsWith('s') &&
+                    textToken.length > 4
+                        ? textToken.slice(0, -1)
+                        : textToken;
+
+                const valueSingular =
+                    valueToken.endsWith('s') &&
+                    valueToken.length > 4
+                        ? valueToken.slice(0, -1)
+                        : valueToken;
+
+                return (
+                    textSingular === valueSingular
+                );
+            }
+
+            return false;
+        });
+
+        if (found) {
+            valueMatchedTokens.push(textToken);
+        }
+    }
+}
+
+
+        for (const topicToken of topicTokens) {
+
+            if (!topicToken) {
+                continue;
+            }
+
+
+            const found =
+                textTokens.some(textToken => {
+
+                    const reducedTextToken =
+                        reduceToken(textToken);
+
+                    if (!reducedTextToken) {
+                        return false;
+                    }
+
+
+                    /**
+                     * Correspondência direta.
+                     */
+
+                    if (
+                        reducedTextToken === topicToken
+                    ) {
+                        return true;
+                    }
+
+
+                    /**
+                     * Uma raiz contida na outra.
+                     *
+                     * Ex:
+                     *
+                     * entrega
+                     * entregam
+                     *
+                     * atendimento
+                     * atendem
+                     */
+
+                    if (
+                        reducedTextToken.length >= 4 &&
+                        topicToken.length >= 4
+                    ) {
+
+                        return (
+                            reducedTextToken.includes(topicToken) ||
+                            topicToken.includes(reducedTextToken)
+                        );
+                    }
+
+
+                    return false;
+                });
+
+
+            if (found) {
+                matchedTokens.push(topicToken);
+            }
+        }
+
+
+        if (valueMatchedTokens.length) {
+    candidates.push({
+        topic,
+        confidence: 0.84,
+        reason: 'value_evidence',
+        matchedValueTokens: valueMatchedTokens
+    });
+}
+
+
+        if (!matchedTokens.length) {
+            continue;
+        }
+
+
+        const coverage =
+            matchedTokens.length /
+            topicTokens.length;
+
+
+        /**
+         * -------------------------------------------------
+         * 3. ATRIBUTO DE UMA PALAVRA
+         * -------------------------------------------------
+         *
+         * Se o atributo possui apenas uma palavra e ela
+         * aparece de forma semanticamente próxima na
+         * pergunta, podemos ter confiança alta.
+         *
+         * Ex:
+         *
+         * "Entrega"
+         * "vocês fazem entregas?"
+         *
+         * "Estacionamento"
+         * "tem estacionamento?"
+         * -------------------------------------------------
+         */
+
+        if (topicTokens.length === 1) {
+
+    candidates.push({
+        topic,
+        confidence: 0.94,
+        reason: 'single_token'
+    });
+}
+
+
+        /**
+         * -------------------------------------------------
+         * 4. ATRIBUTOS COMPOSTOS
+         * -------------------------------------------------
+         *
+         * Ex:
+         *
+         * "Forma de pagamento"
+         *
+         * "qual a forma de pagamento?"
+         *
+         * Ou:
+         *
+         * "Documentos necessários"
+         *
+         * "quais documentos necessários?"
+         *
+         * Exigimos cobertura suficiente para evitar
+         * falsos positivos.
+         * -------------------------------------------------
+         */
+
+        if (coverage >= 0.75) {
+
+            candidates.push({
+                topic,
+                confidence: 0.91,
+                reason: 'multi_token'
+            });
+
+            
+        }
+
+
+        /**
+         * -------------------------------------------------
+         * 5. ATRIBUTO COMPOSTO COM UM TOKEN FORTE
+         * -------------------------------------------------
+         *
+         * Para nomes compostos muito específicos, um
+         * token raro pode ser suficiente.
+         *
+         * Ex:
+         *
+         * "Responsável técnico"
+         *
+         * "quem é o técnico?"
+         *
+         * -------------------------------------------------
+         *
+         * Para manter segurança, somente aceitamos isso
+         * quando o token possui pelo menos 6 caracteres.
+         * -------------------------------------------------
+         */
+
+        const strongMatch =
+            matchedTokens.some(
+                token => token.length >= 6
+            );
+
+
+        if (
+            strongMatch &&
+            coverage >= 0.5
+        ) {
+
+            candidates.push({
+                topic,
+                confidence: 0.86,
+                reason: 'strong_token'
+            });
+        }
+    }
+
+
+    /**
+     * -----------------------------------------------------
+     * NENHUM CANDIDATO
+     * -----------------------------------------------------
+     */
+
+    if (!candidates.length) {
+        return null;
+    }
+
+
+    /**
+     * -----------------------------------------------------
+     * ORDENAR POR CONFIANÇA
+     * -----------------------------------------------------
+     */
+
+    /**
+ * -----------------------------------------------------
+ * REMOVER DUPLICATAS DO MESMO TÓPICO
+ * -----------------------------------------------------
+ *
+ * Um mesmo atributo pode ser encontrado por mais
+ * de uma estratégia:
+ *
+ * semantic_topic
+ * single_token
+ * multi_token
+ * value_evidence
+ *
+ * Não queremos que o mesmo atributo apareça várias
+ * vezes como se fossem atributos diferentes.
+ * -----------------------------------------------------
+ */
+
+const uniqueCandidates = [];
+
+for (
+    const candidate
+    of candidates
+) {
+
+    const existingIndex =
+        uniqueCandidates.findIndex(
+            existing =>
+                normalizeForComparison(
+                    existing.topic
+                ) ===
+                normalizeForComparison(
+                    candidate.topic
+                )
+        );
+
+
+    if (
+        existingIndex === -1
+    ) {
+
+        uniqueCandidates.push(
+            candidate
+        );
+
+        continue;
+    }
+
+
+    /**
+     * Mantemos somente a evidência
+     * de maior confiança.
+     */
+
+    if (
+        candidate.confidence >
+        uniqueCandidates[
+            existingIndex
+        ].confidence
+    ) {
+
+        uniqueCandidates[
+            existingIndex
+        ] = candidate;
+    }
+}
+
+
+/**
+ * -----------------------------------------------------
+ * ORDENAR POR CONFIANÇA
+ * -----------------------------------------------------
+ */
+
+uniqueCandidates.sort(
+    (a, b) =>
+        b.confidence -
+        a.confidence
+);
+
+
+/**
+ * -----------------------------------------------------
+ * ESPECIFICIDADE SEMÂNTICA
+ * -----------------------------------------------------
+ *
+ * Exemplo:
+ *
+ * Pagamento
+ * Pagamento na entrega
+ *
+ * Para:
+ *
+ * "Posso pagar na entrega?"
+ *
+ * o segundo é uma especialização do primeiro.
+ *
+ * Não fazemos nenhuma referência a uma empresa
+ * específica.
+ *
+ * A regra é puramente linguística:
+ *
+ * se todos os tokens significativos do tópico genérico
+ * aparecem dentro do tópico específico, o específico
+ * pode dominar o genérico quando houver evidência
+ * suficiente.
+ * -----------------------------------------------------
+ */
+
+function isMoreSpecificTopic(
+    specificTopic,
+    genericTopic
+) {
+
+    const specificTokens =
+        getMeaningfulTokens(
+            specificTopic
+        );
+
+
+    const genericTokens =
+        getMeaningfulTokens(
+            genericTopic
+        );
+
+
+    if (
+        !specificTokens.length ||
+        !genericTokens.length
+    ) {
+
+        return false;
+    }
+
+
+    if (
+        specificTokens.length <=
+        genericTokens.length
+    ) {
+
+        return false;
+    }
+
+
+    return genericTokens.every(
+        genericToken =>
+            specificTokens.includes(
+                genericToken
+            )
+    );
+}
+
+
+/**
+ * -----------------------------------------------------
+ * REMOVER CANDIDATOS GENÉRICOS DOMINADOS
+ * -----------------------------------------------------
+ */
+
+const specificityFiltered =
+    uniqueCandidates.filter(
+        candidate => {
+
+            const dominated =
+                uniqueCandidates.some(
+                    other => {
+
+                        if (
+                            other === candidate
+                        ) {
+
+                            return false;
+                        }
+
+
+                        if (
+                            !isMoreSpecificTopic(
+                                other.topic,
+                                candidate.topic
+                            )
+                        ) {
+
+                            return false;
+                        }
+
+
+                        /**
+                         * Não deixamos uma especialização
+                         * fraca eliminar um tópico genérico
+                         * fortemente confirmado.
+                         */
+
+                        if (
+                            other.confidence <
+                            0.80
+                        ) {
+
+                            return false;
+                        }
+
+
+                        return (
+                            other.confidence >=
+                            candidate.confidence -
+                            0.15
+                        );
+                    }
+                );
+
+
+            return !dominated;
+        }
+    );
+
+
+/**
+ * -----------------------------------------------------
+ * LISTA FINAL
+ * -----------------------------------------------------
+ */
+
+specificityFiltered.sort(
+    (a, b) =>
+        b.confidence -
+        a.confidence
+);
+
+
+const best =
+    specificityFiltered[0];
+
+
+    /**
+     * -----------------------------------------------------
+     * AMBIGUIDADE
+     * -----------------------------------------------------
+     *
+     * Se dois atributos possuem a mesma evidência,
+     * não escolhemos arbitrariamente.
+     *
+     * Isso é importante em ambiente multiempresa,
+     * porque os atributos são definidos pelo próprio
+     * tenant.
+     * -----------------------------------------------------
+     */
+
+    const second =
+        specificityFiltered[1];
+
+
+    if (
+        second &&
+        Math.abs(
+            best.confidence -
+            second.confidence
+        ) < 0.05
+    ) {
+        return null;
+    }
+
+
+    return {
+
+        type:
+            'company_information_query',
+
+        topic:
+            best.topic,
+
+        confidence:
+            best.confidence
+    };
+}
+
 function detectProductAttributeQuery(text) {
 
     const normalized =
@@ -5369,3 +6371,6 @@ module.exports = {
     extractLeadingQuantity
 
 };
+
+
+

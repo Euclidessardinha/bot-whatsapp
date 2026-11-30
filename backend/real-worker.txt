@@ -1,0 +1,27 @@
+=== REAL BACKEND WORKER TRACE ===
+
+========================================
+TARGET
+TYPE: page
+URL: https://web.whatsapp.com/login/
+========================================
+
+
+PAGE LOADED
+Waiting for worker creation...
+
+
+=== ALL TARGETS ===
+
+browser => 
+other => chrome://omnibox-popup.top-chrome/
+page => about:blank
+page => https://web.whatsapp.com/login/
+
+=== DONE ===
+
+*** TARGET DESTROYED *** page https://web.whatsapp.com/login/
+
+*** TARGET DESTROYED *** page about:blank
+
+*** TARGET DESTROYED *** other chrome://omnibox-popup.top-chrome/
