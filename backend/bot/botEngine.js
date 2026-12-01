@@ -2229,25 +2229,9 @@ if (
             .replace(/[\u0300-\u036f]/g, '')
             .toLowerCase();
 
-    const result =
-        await supabase
-            .from('company_information')
-            .select('name, value, available')
-            .eq('company_id', companyId)
-            .eq('available', true);
-
-    if (result.error) {
-
-        console.error(
-            '❌ Erro ao buscar company_information:',
-            result.error
-        );
-
-        return null;
-    }
 
     const companyInformation =
-        (result.data || []).find((info) => {
+    (availableCompanyInformation || []).find((info) => {
 
             const normalizedName =
                 String(info?.name || '')

@@ -119,161 +119,97 @@ function containsSequence(tokens, sequence) {
  */
 
 function resolveTopicSignalKey(topic = '') {
+  const normalizedTopic = normalizeText(topic);
 
-    const normalizedTopic =
-        normalizeText(topic);
+  if (!normalizedTopic) return null;
 
-    if (!normalizedTopic) {
-        return null;
-    }
+  // 1. Correspondência exata com uma chave canônica.
+  if (Object.prototype.hasOwnProperty.call(TOPIC_SIGNALS, normalizedTopic)) {
+    return normalizedTopic;
+  }
 
+  const topicTokens = normalizedTopic.split(/\s+/).filter(Boolean);
+  const candidates = [];
 
-    /**
-     * -----------------------------------------------------
-     * 1. CORRESPONDÊNCIA DIRETA
-     * -----------------------------------------------------
-     *
-     * Ex:
-     *
-     * "Taxa de entrega"
-     *
-     * =>
-     *
-     * "taxa_de_entrega"
-     *
-     * Se existir exatamente a chave correspondente,
-     * usamos a própria chave.
-     */
+  for (const [key, signals] of Object.entries(TOPIC_SIGNALS)) {
+    const keyTokens = key.split('_').filter(Boolean);
 
-    const directKey =
-        normalizedTopic
-            .replace(/\s+/g, '_');
+    let score = 0;
+    let evidence = [];
 
-
+    // 2. A própria chave canônica aparece na informação.
     if (
-        Object.prototype.hasOwnProperty.call(
-            TOPIC_SIGNALS,
-            directKey
-        )
+      keyTokens.length > 0 &&
+      keyTokens.every(token => topicTokens.includes(token))
     ) {
-
-        return directKey;
+      score += 80 + (keyTokens.length * 5);
+      evidence.push('key_tokens');
     }
 
+    // 3. Usa o vocabulário semântico global já existente.
+    const fields = [
+      ['directSignals', 65],
+      ['questionPatterns', 55],
+      ['actionSignals', 18],
+      ['objectSignals', 12]
+    ];
 
-    /**
-     * -----------------------------------------------------
-     * 2. CORRESPONDÊNCIA POR TOKENS
-     * -----------------------------------------------------
-     *
-     * Ex:
-     *
-     * "Pagamento na entrega"
-     *
-     * tokens:
-     *
-     * pagamento
-     * entrega
-     *
-     * chave:
-     *
-     * pagamento_entrega
-     *
-     * O token "na" não importa.
-     *
-     * Outro exemplo:
-     *
-     * "Forma de pagamento"
-     *
-     * =>
-     *
-     * pagamento
-     *
-     * -----------------------------------------------------
-     */
+    for (const [field, baseScore] of fields) {
+      for (const rawSignal of (signals[field] || [])) {
+        const signalTokens = tokenize(rawSignal);
 
-    const topicTokens =
-        normalizedTopic
-            .split(/\s+/)
-            .filter(Boolean);
+        if (!signalTokens.length) continue;
 
+        const found = containsSequence(topicTokens, signalTokens);
 
-    if (!topicTokens.length) {
-        return null;
+        if (!found) continue;
+
+        // Sinais compostos são mais específicos que palavras isoladas.
+        score += baseScore + Math.min(signalTokens.length, 4) * 5;
+
+        evidence.push(`${field}:${rawSignal}`);
+      }
     }
 
+    // 4. Reforça combinações ação + objeto.
+    const hasAction = (signals.actionSignals || []).some(signal =>
+      topicTokens.includes(normalizeText(signal))
+    );
 
-    let bestMatch = null;
+    const hasObject = (signals.objectSignals || []).some(signal =>
+      topicTokens.includes(normalizeText(signal))
+    );
 
-
-    for (
-        const key
-        of Object.keys(TOPIC_SIGNALS)
-    ) {
-
-        const keyTokens =
-            key
-                .split('_')
-                .filter(Boolean);
-
-
-        if (!keyTokens.length) {
-            continue;
-        }
-
-
-        /**
-         * Todos os tokens da chave precisam aparecer
-         * no nome cadastrado.
-         */
-
-        const allTokensPresent =
-            keyTokens.every(
-                keyToken =>
-                    topicTokens.includes(
-                        keyToken
-                    )
-            );
-
-
-        if (!allTokensPresent) {
-            continue;
-        }
-
-
-        /**
-         * Quanto mais tokens da chave forem cobertos,
-         * mais específico é o tópico.
-         */
-
-        const coverage =
-            keyTokens.length /
-            topicTokens.length;
-
-
-        const score =
-            (keyTokens.length * 100) +
-            coverage;
-
-
-        if (
-            !bestMatch ||
-            score > bestMatch.score
-        ) {
-
-            bestMatch = {
-                key,
-                score
-            };
-        }
+    if (hasAction && hasObject) {
+      score += 12;
+      evidence.push('action+object');
     }
 
+    if (score > 0) {
+      candidates.push({
+        key,
+        score,
+        evidence
+      });
+    }
+  }
 
-    return bestMatch
-        ? bestMatch.key
-        : null;
+  if (!candidates.length) return null;
+
+  candidates.sort((a, b) => {
+    if (b.score !== a.score) {
+      return b.score - a.score;
+    }
+
+    // Em empate, prefere a chave mais específica.
+    const aLength = a.key.split('_').length;
+    const bLength = b.key.split('_').length;
+
+    return bLength - aLength;
+  });
+
+  return candidates[0].key;
 }
-
 
 /**
  * =========================================================
