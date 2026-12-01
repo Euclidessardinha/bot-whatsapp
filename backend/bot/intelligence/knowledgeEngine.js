@@ -2191,7 +2191,12 @@ function extractItemCandidate(text) {
             .trim();
 
 
-    if (!candidate) {
+        if (!candidate) {
+        return null;
+    }
+
+
+    if (/^\d+$/.test(candidate)) {
         return null;
     }
 
@@ -2408,6 +2413,16 @@ function extractDirectItemCandidate(
 
         return null;
 
+    }
+
+
+       const cleanedCandidate =
+        cleanItemCandidate(normalized)
+            .trim();
+
+
+    if (/^\d+$/.test(cleanedCandidate)) {
+        return null;
     }
 
 
@@ -4078,29 +4093,41 @@ if (
             isContinuationAdd
         ) {
 
-            let candidate =
-                cleanItemCandidate(
-                    addSegment
-                );
+            const quantity =
+    extractQuantity(
+        addSegment
+    );
 
+let candidate =
+    cleanItemCandidate(
+        addSegment
+    );
 
-            if (candidate) {
+const candidateIsOnlyQuantity =
+    Boolean(
+        candidate &&
+        quantity !== null &&
+        /^[0-9]+$/.test(candidate) &&
+        candidate === String(quantity)
+    );
 
-                actions.push({
+if (
+    candidate &&
+    !candidateIsOnlyQuantity
+) {
 
-                    type:
-                        'add_product',
+    actions.push({
 
-                    candidate,
+        type:
+            'add_product',
 
-                    quantity:
-                        extractQuantity(
-                            addSegment
-                        )
+        candidate,
 
-                });
+        quantity
 
-            }
+    });
+
+}
 
 
             continue;
@@ -4720,7 +4747,8 @@ const companyInformationQuery =
             'HOURS',
             'HELP',
             'THANKS',
-            'GOODBYE'
+            'GOODBYE',
+            'FINALIZE_ORDER'
         ].includes(
             resolved.intent
         );

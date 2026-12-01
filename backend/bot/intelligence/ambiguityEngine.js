@@ -265,7 +265,7 @@ function detectMissingProductTarget(
         entities.productCandidates.length > 0;
 
 
-    const hasAddProductAction =
+        const hasAddProductAction =
         Array.isArray(actions) &&
         actions.some(
             action =>
@@ -274,17 +274,41 @@ function detectMissingProductTarget(
         );
 
 
+    const hasQuantity =
+        Number.isFinite(
+            Number(entities.quantity)
+        );
+
+
+    if (
+        !hasAddProductAction &&
+        !hasQuantity
+    ) {
+
+        return null;
+    }
+
     if (
         hasProductCandidate ||
-        hasProductCandidates ||
-        hasAddProductAction
+        hasProductCandidates
     ) {
 
         return null;
     }
 
 
-    return null;
+    return {
+
+        type:
+            AMBIGUITY_TYPES.MISSING_PRODUCT_TARGET,
+
+        candidate:
+            null,
+
+        candidates:
+            []
+
+    };
 }
 
 
@@ -372,6 +396,27 @@ function analyzeAmbiguity(
     ) {
 
         return productResult;
+    }
+
+
+        /**
+     * -----------------------------------------------------
+     * 2. PRODUTO NÃO DETERMINADO
+     * -----------------------------------------------------
+     */
+
+    const missingProductResult =
+        detectMissingProductTarget(
+            entities,
+            actions
+        );
+
+
+    if (
+        missingProductResult
+    ) {
+
+        return missingProductResult;
     }
 
 

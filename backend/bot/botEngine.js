@@ -1,4 +1,4 @@
-const supabase = require('../lib/supabase');
+Ôªøconst supabase = require('../lib/supabase');
 const { getConversationState, clearConversationState, touchConversationActivity, updateConversationState } = require('../services/conversationStateService');
 
 const {
@@ -33,6 +33,11 @@ const {
 const {
     analyzeMessage
 } = require('./intelligence/knowledgeEngine');
+
+const {
+    analyzeAmbiguity,
+    AMBIGUITY_TYPES
+} = require('./intelligence/ambiguityEngine');
 
 
 /**
@@ -1082,7 +1087,7 @@ function extractQuantityProductCandidate(text) {
     candidate =
         candidate
             .replace(
-                /^s[oÛ]\s+/i,
+                /^s[oÔøΩ]\s+/i,
                 ''
             );
 
@@ -1183,9 +1188,9 @@ function getIntelligenceQuantity(
         intelligence?.entities?.productAttributeQuery;
 
     /*
-     * Um valor numÈrico capturado simultaneamente como
+     * Um valor numÔøΩrico capturado simultaneamente como
      * quantity e como valor de atributo pertence ao
-     * atributo, n„o ‡ quantidade do produto.
+     * atributo, nÔøΩo ÔøΩ quantidade do produto.
      *
      * Exemplo:
      *
@@ -1195,7 +1200,7 @@ function getIntelligenceQuantity(
      *   quantity = 35
      *   productAttributeQuery.value = "35"
      *
-     * Nesse caso, 35 n„o pode virar quantidade.
+     * Nesse caso, 35 nÔøΩo pode virar quantidade.
      */
     const quantityBelongsToAttribute =
         productAttributeQuery?.hasValue === true &&
@@ -1210,9 +1215,9 @@ function getIntelligenceQuantity(
             : entityQuantity;
 
     /*
-     * Algumas aÁıes estruturadas, como
+     * Algumas aÔøΩÔøΩes estruturadas, como
      * change_quantity, carregam a quantidade
-     * diretamente dentro da prÛpria action.
+     * diretamente dentro da prÔøΩpria action.
      *
      * Exemplo:
      *
@@ -1225,8 +1230,8 @@ function getIntelligenceQuantity(
      *   }
      * }
      *
-     * Se entities.quantity n„o existir,
-     * usamos a quantidade da aÁ„o estruturada.
+     * Se entities.quantity nÔøΩo existir,
+     * usamos a quantidade da aÔøΩÔøΩo estruturada.
      */
     if (
         quantity === null ||
@@ -1339,18 +1344,18 @@ function isContextualProductReference(text) {
 
     return (
 
-        // ReferÍncias diretas
+        // ReferÔøΩncias diretas
         /^(esse|essa|aquele|aquela)$/i.test(value) ||
 
-        // ReferÍncias com produto/item
+        // ReferÔøΩncias com produto/item
         /^(esse|essa|aquele|aquela)\s+(produto|item)$/i.test(value) ||
 
-        // ReferÍncias com "mesmo"
+        // ReferÔøΩncias com "mesmo"
         /^(esse|essa|aquele|aquela)\s+(mesmo|mesma)$/i.test(value) ||
 
         /^(o|a)\s+mesm[oa]$/i.test(value) ||
 
-        // AÁıes + referÍncia
+        // AÔøΩÔøΩes + referÔøΩncia
         /^(quero|manda|adiciona|adicionar|coloca|pega|vou querer)\s+(esse|essa|aquele|aquela)$/i.test(value) ||
 
         /^(quero|manda|adiciona|adicionar|coloca|pega|vou querer)\s+(esse|essa|aquele|aquela)\s+(produto|item)$/i.test(value) ||
@@ -1360,10 +1365,10 @@ function isContextualProductReference(text) {
 
         /^(mais|adiciona mais|quero mais|manda mais)\s+(desse|dessa|daquele|daquela)\s+(produto|item)$/i.test(value) ||
 
-        // ReferÍncia ao ˙ltimo produto
-        /^(o|a)?\s*˙ltim[oa]$/i.test(value) ||
+        // ReferÔøΩncia ao ÔøΩltimo produto
+        /^(o|a)?\s*ÔøΩltim[oa]$/i.test(value) ||
 
-        /^(o|a)?\s*˙ltim[oa]\s+(produto|item)$/i.test(value) ||
+        /^(o|a)?\s*ÔøΩltim[oa]\s+(produto|item)$/i.test(value) ||
 
         // "aquele de antes", etc.
         /^(esse|essa|aquele|aquela)\s+(de\s+antes|anterior)$/i.test(value) ||
@@ -1400,7 +1405,7 @@ function resolveContextualProduct(
 
 /**
  * =========================================================
- * DETEC«√O DE A«√O COMPOSTA NO CARRINHO
+ * DETECÔøΩÔøΩO DE AÔøΩÔøΩO COMPOSTA NO CARRINHO
  * =========================================================
  */
 
@@ -1424,7 +1429,7 @@ function isCompositeCartAction(text) {
 
 /**
  * =========================================================
- * EXTRAIR A«’ES COMPOSTAS DO CARRINHO
+ * EXTRAIR AÔøΩÔøΩES COMPOSTAS DO CARRINHO
  * =========================================================
  */
 
@@ -1603,7 +1608,7 @@ async function processAddProductActions(
     const resolvedProducts = [];
 
     // Primeiro resolve TODOS os produtos.
-    // SÛ depois altera o carrinho.
+    // SÔøΩ depois altera o carrinho.
     for (const action of addActions) {
 
     const contextualQuantity =
@@ -1626,7 +1631,7 @@ async function processAddProductActions(
 
     if (!product) {
             console.warn(
-                '?? AÁ„o add_product n„o pÙde ser resolvida:',
+                '?? AÔøΩÔøΩo add_product nÔøΩo pÔøΩde ser resolvida:',
                 {
                     companyId,
                     candidate: action.candidate
@@ -1712,7 +1717,7 @@ const quantity =
         resolvedProducts
             .map(
                 item =>
-                    `ï ${item.quantity}x ${item.productContext.product_name}`
+                    `ÔøΩ ${item.quantity}x ${item.productContext.product_name}`
             )
             .join('\n');
 
@@ -1889,7 +1894,7 @@ async function processMessage(
 
     /**
      * =====================================================
-     * INFORMA«’ES DISPONÕVEIS DA EMPRESA
+     * INFORMAÔøΩÔøΩES DISPONÔøΩVEIS DA EMPRESA
      * =====================================================
      *
      * O Knowledge Engine apenas interpreta a pergunta.
@@ -1960,12 +1965,12 @@ async function processMessage(
 
 
   /*
- * Algumas frases naturais de alteraÁ„o de quantidade,
- * como "fica sÛ 1 chicken", podem ser classificadas
- * corretamente como change_quantity, mas o cÈrebro
- * n„o preencher entities.productCandidate.
+ * Algumas frases naturais de alteraÔøΩÔøΩo de quantidade,
+ * como "fica sÔøΩ 1 chicken", podem ser classificadas
+ * corretamente como change_quantity, mas o cÔøΩrebro
+ * nÔøΩo preencher entities.productCandidate.
  *
- * Nesse caso, extraÌmos o produto da prÛpria mensagem.
+ * Nesse caso, extraÔøΩmos o produto da prÔøΩpria mensagem.
  */
 if (
     !productCandidate &&
@@ -1974,13 +1979,13 @@ if (
 
     const quantityProductMatch =
         rawMessage.match(
-            /(?:fica|ficar|deixa|deixar|mantem|mantÈm|passa|passar)\s+(?:so|sÛ)\s*\d+\s+(.+)$/i
+            /(?:fica|ficar|deixa|deixar|mantem|mantÔøΩm|passa|passar)\s+(?:so|sÔøΩ)\s*\d+\s+(.+)$/i
         ) ||
         rawMessage.match(
-            /(?:fica|ficar|deixa|deixar|mantem|mantÈm|passa|passar)\s+\d+\s+(.+)$/i
+            /(?:fica|ficar|deixa|deixar|mantem|mantÔøΩm|passa|passar)\s+\d+\s+(.+)$/i
         ) ||
         rawMessage.match(
-            /^(?:so|sÛ)\s*\d+\s+(.+)$/i
+            /^(?:so|sÔøΩ)\s*\d+\s+(.+)$/i
         );
 
     if (
@@ -2026,8 +2031,7 @@ const changeQuantityAction =
 const hasAddProductActions =
     intelligenceActions.some(
         action =>
-            action?.type === 'add_product' &&
-            action?.candidate
+            action?.type === 'add_product'
     );
 
 
@@ -2086,15 +2090,15 @@ console.log(
 
 
 /*
- * Algumas alteraÁıes de quantidade s„o detectadas
+ * Algumas alteraÔøΩÔøΩes de quantidade sÔøΩo detectadas
  * corretamente em intelligence.actions, mesmo quando
  * entities.productCandidate permanece vazio.
  *
  * Exemplo:
- * "fica sÛ 1 chicken"
+ * "fica sÔøΩ 1 chicken"
  *
- * Nesse caso, usamos o produto indicado pela prÛpria
- * aÁ„o change_quantity.
+ * Nesse caso, usamos o produto indicado pela prÔøΩpria
+ * aÔøΩÔøΩo change_quantity.
  */
 if (
     !resolvedProductCandidate
@@ -2296,7 +2300,7 @@ if (
 
     const welcomeMessage =
         company.welcome_message ||
-        `?? Ol·! Bem-vindo ‡ ${company.name}!`;
+        `?? OlÔøΩ! Bem-vindo ÔøΩ ${company.name}!`;
 
 
     return (
@@ -2323,7 +2327,7 @@ if (
 
 
         return (
-            '‚ùå A operaÁ„o atual foi cancelada.\n\n' +
+            '‚ùå A operaÔøΩÔøΩo atual foi cancelada.\n\n' +
             getMainMenu(
                 company,
                 settings
@@ -2382,10 +2386,70 @@ if (
         context = {};
     }
 
+
+
+    /**
+ * =====================================================
+ * PRODUTO N√ÉO DETERMINADO
+ * =====================================================
+ *
+ * Exemplo:
+ *
+ * "quero 2"
+ *
+ * Existe uma a√ß√£o add_product, mas nenhum produto
+ * foi determinado.
+ *
+ * A decis√£o pertence ao ambiguityEngine.
+ */
+
+const missingProductAmbiguity =
+    analyzeAmbiguity({
+        entities: {
+            productCandidate:
+                resolvedProductCandidate ||
+                productCandidate ||
+                null,
+
+            productCandidates:
+                Array.isArray(
+                    entities.productCandidates
+                )
+                    ? entities.productCandidates
+                    : [],
+
+            quantity:
+                intelligenceQuantity
+        },
+
+        actions:
+            intelligenceActions
+    });
+    
+
+
+if (
+    missingProductAmbiguity &&
+    missingProductAmbiguity.type ===
+        AMBIGUITY_TYPES.MISSING_PRODUCT_TARGET
+) {
+
+    console.log(
+        '‚ö†Ô∏è MISSING_PRODUCT_TARGET:',
+        JSON.stringify(
+            missingProductAmbiguity,
+            null,
+            2
+        )
+    );
+
+    return null;
+}
+
     
     /**
  * =====================================================
- * PROCESSAMENTO DE M⁄LTIPLAS A«’ES DE PRODUTO
+ * PROCESSAMENTO DE MÔøΩLTIPLAS AÔøΩÔøΩES DE PRODUTO
  * =====================================================
  *
  * Exemplo:
@@ -2406,7 +2470,7 @@ if (
  *   }
  * ]
  *
- * Cada produto È resolvido separadamente usando
+ * Cada produto ÔøΩ resolvido separadamente usando
  * companyId para preservar o isolamento multiempresa.
  */
 
@@ -2430,8 +2494,8 @@ if (
     ) {
 
         /**
-         * Se alguma aÁ„o n„o puder ser resolvida,
-         * permanecemos em silÍncio.
+         * Se alguma aÔøΩÔøΩo nÔøΩo puder ser resolvida,
+         * permanecemos em silÔøΩncio.
          */
         if (
             !addProductResult.response
@@ -2460,8 +2524,8 @@ if (
  *
  * entities.productAttributeQuery
  *
- * A resoluÁ„o real vem do cat·logo da empresa.
- * Tudo È filtrado por companyId.
+ * A resoluÔøΩÔøΩo real vem do catÔøΩlogo da empresa.
+ * Tudo ÔøΩ filtrado por companyId.
  * =====================================================
  */
 
@@ -2489,7 +2553,7 @@ if (
      * 1. IDENTIFICAR O PRODUTO
      * -------------------------------------------------
      *
-     * Primeiro usamos a referÍncia contextual.
+     * Primeiro usamos a referÔøΩncia contextual.
      * Ex:
      *
      * Cliente:
@@ -2500,7 +2564,7 @@ if (
      *
      * O produto vem de contextualProduct.
      *
-     * Se n„o houver contexto, usamos productCandidate.
+     * Se nÔøΩo houver contexto, usamos productCandidate.
      * -------------------------------------------------
      */
 
@@ -2523,11 +2587,11 @@ if (
 
     /**
      * Sem produto identificado,
-     * n„o devemos inventar uma resposta.
+     * nÔøΩo devemos inventar uma resposta.
      *
      * Regra do SaaS:
-     * quando n„o h· confianÁa suficiente,
-     * silÍncio.
+     * quando nÔøΩo hÔøΩ confianÔøΩa suficiente,
+     * silÔøΩncio.
      */
     if (
         !attributeProduct
@@ -2577,7 +2641,7 @@ if (
 
 
         /**
-         * Encontrou exatamente a combinaÁ„o.
+         * Encontrou exatamente a combinaÔøΩÔøΩo.
          */
         if (
             variant
@@ -2602,8 +2666,8 @@ if (
          * esse atributo?
          * -------------------------------------------------
          *
-         * SÛ podemos responder "n„o" quando realmente
-         * existe informaÁ„o desse atributo no cat·logo.
+         * SÔøΩ podemos responder "nÔøΩo" quando realmente
+         * existe informaÔøΩÔøΩo desse atributo no catÔøΩlogo.
          */
 
         const availableValues =
@@ -2620,11 +2684,11 @@ if (
         ) {
 
             /**
-             * O cat·logo n„o possui informaÁ„o suficiente.
+             * O catÔøΩlogo nÔøΩo possui informaÔøΩÔøΩo suficiente.
              *
-             * N„o inventar.
-             * N„o dizer "n„o".
-             * SilÍncio.
+             * NÔøΩo inventar.
+             * NÔøΩo dizer "nÔøΩo".
+             * SilÔøΩncio.
              */
             return null;
         }
@@ -2637,9 +2701,9 @@ if (
 
 
         return (
-            `? N„o, *${productName}* ` +
-            `n„o tem ${attribute} *${value}*.\n\n` +
-            `DisponÌvel: ${availableValues.join(', ')}`
+            `? NÔøΩo, *${productName}* ` +
+            `nÔøΩo tem ${attribute} *${value}*.\n\n` +
+            `DisponÔøΩvel: ${availableValues.join(', ')}`
         );
     }
 
@@ -2665,8 +2729,8 @@ if (
 
 
     /**
-     * Se o cat·logo n„o tiver esse atributo
-     * configurado, n„o inventar.
+     * Se o catÔøΩlogo nÔøΩo tiver esse atributo
+     * configurado, nÔøΩo inventar.
      */
     if (
         !Array.isArray(availableValues) ||
@@ -2684,9 +2748,9 @@ if (
 
     return (
         `?? *${productName}*\n\n` +
-        `OpÁıes de ${attribute}:\n` +
+        `OpÔøΩÔøΩes de ${attribute}:\n` +
         availableValues
-            .map(value => `ï ${value}`)
+            .map(value => `ÔøΩ ${value}`)
             .join('\n')
     );
 }
@@ -2758,7 +2822,7 @@ if (
 
         return (
             `? Sim, temos *${product.name}*.\n\n` +
-            `?? PreÁo: *${product.price} MT*\n\n` +
+            `?? PreÔøΩo: *${product.price} MT*\n\n` +
             'Deseja adicionar ao pedido?'
         );
 
@@ -2782,58 +2846,94 @@ if (
     ) {
 
         return (
-            `? N„o temos *${productCandidate}* disponÌvel no menu.`
+            `? NÔøΩo temos *${productCandidate}* disponÔøΩvel no menu.`
         );
 
     }
 
 
+       const ambiguityResult =
+        analyzeAmbiguity({
+            entities: {
+                productCandidates:
+                    candidates
+            }
+        });
+
+
+    /**
+     * =====================================================
+     * PRODUTO CLARAMENTE DETERMINADO
+     * =====================================================
+     */
     if (
-        candidates.length === 1
+        ambiguityResult &&
+        ambiguityResult.type ===
+            AMBIGUITY_TYPES.CLEAR &&
+        ambiguityResult.candidate?.product
     ) {
 
         const candidate =
-            candidates[0]?.product;
+            ambiguityResult.candidate.product;
 
-        if (!candidate) {
-
-            return (
-                `? N„o foi possÌvel identificar o produto *${productCandidate}*.`
-            );
-
-        }
 
         return (
             `?? Talvez esteja a procurar *${candidate.name}*.\n\n` +
-            `?? PreÁo: *${candidate.price} MT*\n\n` +
-            '… esse produto que deseja?'
+            `?? Pre√ßo: *${candidate.price} MT*\n\n` +
+            '√â esse produto que deseja?'
         );
 
     }
 
 
-    const options =
-        candidates
-            .filter(candidate => candidate?.product)
-            .map(
-                (candidate, index) => {
+    /**
+     * =====================================================
+     * PRODUTO AMB√çGUO
+     * =====================================================
+     */
+    if (
+        ambiguityResult &&
+        ambiguityResult.type ===
+            AMBIGUITY_TYPES.AMBIGUOUS_PRODUCT
+    ) {
 
-                    const product =
-                        candidate.product;
+        const options =
+            ambiguityResult.candidates
+                .filter(
+                    candidate =>
+                        candidate?.product
+                )
+                .map(
+                    (candidate, index) => {
 
-                    return (
-                        `${index + 1}?? *${product.name}* ó ${product.price} MT`
-                    );
-                }
-            )
-            .join('\n');
+                        const product =
+                            candidate.product;
+
+                        return (
+                            `${index + 1}Ô∏è‚É£ *${product.name}* ‚Äî ${product.price} MT`
+                        );
+                    }
+                )
+                .join('\n');
 
 
+        return (
+            `‚ùì Encontrei mais de uma op√ß√£o para *${productCandidate}*:\n\n` +
+            `${options}\n\n` +
+            `Qual deseja?`
+        );
+
+    }
+
+
+    /**
+     * =====================================================
+     * NENHUM CANDIDATO UTILIZ√ÅVEL
+     * =====================================================
+     */
     return (
-    `? Sim, temos opÁıes de *${productCandidate}* no nosso menu:\n\n` +
-    `${options}\n\n` +
-    `Qual deseja?`
-);
+        `‚ùì N√£o foi poss√≠vel identificar o produto *${productCandidate}*.`
+    );
 
 }
 
@@ -4261,11 +4361,11 @@ if (
 
                 /**
          * =================================================
-         * A«√O COMPOSTA DO CARRINHO
+         * AÔøΩÔøΩO COMPOSTA DO CARRINHO
          *
          * Exemplos:
          * "remove o segundo e adiciona Chicken Burger"
-         * "tira o ˙ltimo e coloca Double Cheese"
+         * "tira o ÔøΩltimo e coloca Double Cheese"
          * "remove esse e adiciona aquele produto"
          * =================================================
          */
@@ -4283,7 +4383,7 @@ if (
             ) {
 
                 return (
-                    '?? O carrinho est· vazio.\n\n' +
+                    '?? O carrinho estÔøΩ vazio.\n\n' +
                     'Adicione um produto primeiro.'
                 );
             }
@@ -4310,7 +4410,7 @@ if (
                     .toLowerCase()
                     .trim()
                     .match(
-                        /^(?:o\s+|a\s+)?(primeiro|segundo|terceiro|quarto|quinto|sexto|sÈtimo|setimo|oitavo|nono|dÈcimo|decimo|˙ltimo|ultimo)$/i
+                        /^(?:o\s+|a\s+)?(primeiro|segundo|terceiro|quarto|quinto|sexto|sÔøΩtimo|setimo|oitavo|nono|dÔøΩcimo|decimo|ÔøΩltimo|ultimo)$/i
                     );
 
 
@@ -4331,17 +4431,17 @@ if (
                     quarto: 4,
                     quinto: 5,
                     sexto: 6,
-                    'sÈtimo': 7,
+                    'sÔøΩtimo': 7,
                     setimo: 7,
                     oitavo: 8,
                     nono: 9,
-                    'dÈcimo': 10,
+                    'dÔøΩcimo': 10,
                     decimo: 10
                 };
 
 
                 if (
-                    position === '˙ltimo' ||
+                    position === 'ÔøΩltimo' ||
                     position === 'ultimo'
                 ) {
 
@@ -4366,7 +4466,7 @@ if (
 
             /**
              * -------------------------------------------------
-             * 2. REFER NCIA CONTEXTUAL
+             * 2. REFERÔøΩNCIA CONTEXTUAL
              *
              * "esse"
              * "essa"
@@ -4441,7 +4541,7 @@ if (
             ) {
 
                 return (
-                    `? N„o encontrei *${removeTarget}* ` +
+                    `? NÔøΩo encontrei *${removeTarget}* ` +
                     'no seu carrinho.\n\n' +
                     `${formatCart(cart)}`
                 );
@@ -4467,7 +4567,7 @@ if (
 
             /**
              * Se "adiciona esse/aquele produto"
-             * estiver usando referÍncia contextual,
+             * estiver usando referÔøΩncia contextual,
              * tentamos resolver pelo contexto.
              */
 
@@ -4499,8 +4599,8 @@ if (
              * -------------------------------------------------
              * 6. VALIDAR PRODUTO A ADICIONAR
              *
-             * Ainda n„o alteramos o carrinho.
-             * Assim evitamos uma operaÁ„o parcial.
+             * Ainda nÔøΩo alteramos o carrinho.
+             * Assim evitamos uma operaÔøΩÔøΩo parcial.
              * -------------------------------------------------
              */
 
@@ -4509,7 +4609,7 @@ if (
             ) {
 
                 return (
-                    `? N„o encontrei o produto ` +
+                    `? NÔøΩo encontrei o produto ` +
                     `*${addTarget}*` +
                     ' para adicionar.\n\n' +
                     `${formatCart(cart)}`
@@ -4537,7 +4637,7 @@ if (
              * Se o cliente informou quantidade,
              * usamos essa quantidade.
              *
-             * Caso contr·rio:
+             * Caso contrÔøΩrio:
              * 1 unidade.
              * -------------------------------------------------
              */
@@ -4629,7 +4729,7 @@ console.log(
              * -------------------------------------------------
              * 11. SALVAR ESTADO
              *
-             * companyId permanece obrigatÛrio.
+             * companyId permanece obrigatÔøΩrio.
              * -------------------------------------------------
              */
 
@@ -4668,7 +4768,7 @@ console.log(
 
         /**
  * =================================================
- * ADICIONAR MAIS DE UM PRODUTO POR POSI«√O
+ * ADICIONAR MAIS DE UM PRODUTO POR POSIÔøΩÔøΩO
  * =================================================
  */
 
@@ -5048,7 +5148,7 @@ const hasChangeQuantityAction =
 ) {
 
     return (
-        `?? *${resolvedProduct.name}* n„o est· no seu pedido.\n\n`
+        `?? *${resolvedProduct.name}* nÔøΩo estÔøΩ no seu pedido.\n\n`
         
     );
 }
@@ -5125,7 +5225,7 @@ const hasChangeQuantityAction =
 
 
             return (
-                'ü§î N√o consegui identificar qual produto deseja remover.\n\n' +
+                'ü§î NÔøΩo consegui identificar qual produto deseja remover.\n\n' +
                 `${formatCart(cart)}`
             );
         }
@@ -5142,13 +5242,13 @@ const hasChangeQuantityAction =
 
 
 /*
- * ALTERAR QUANTIDADE POR POSI«√O
+ * ALTERAR QUANTIDADE POR POSIÔøΩÔøΩO
  *
  * Exemplo:
  * "quero o segundo com 3"
  *
- * Usa diretamente a posiÁ„o existente no carrinho.
- * N„o depende de resolvedProductCandidate.
+ * Usa diretamente a posiÔøΩÔøΩo existente no carrinho.
+ * NÔøΩo depende de resolvedProductCandidate.
  */
 
 
@@ -5200,7 +5300,7 @@ if (
 
 
 /*
- * POSI«√O NO CARRINHO
+ * POSIÔøΩÔøΩO NO CARRINHO
  */
 if (
     entities.productPosition !== null &&
@@ -5225,7 +5325,7 @@ if (
 
 
 /*
- * REFER NCIA CONTEXTUAL
+ * REFERÔøΩNCIA CONTEXTUAL
  */
 if (
     itemIndex < 0 &&
@@ -5241,7 +5341,7 @@ if (
 
 
 /*
- * PRODUTO IDENTIFICADO NA PR”PRIA MENSAGEM
+ * PRODUTO IDENTIFICADO NA PRÔøΩPRIA MENSAGEM
  */
 if (
     itemIndex < 0 &&
@@ -5266,7 +5366,7 @@ if (
 
 
 /*
- * ⁄LTIMO PRODUTO
+ * ÔøΩLTIMO PRODUTO
  */
 if (
     itemIndex < 0 &&
@@ -5425,12 +5525,12 @@ if (
 
 
 /*
- * 1. POSI«√O EXPLÕCITA
+ * 1. POSIÔøΩÔøΩO EXPLÔøΩCITA
  *
  * Exemplos:
  * "segundo"
  * "terceiro"
- * "˙ltimo"
+ * "ÔøΩltimo"
  */
 if (
     entities.productPosition !== null &&
@@ -5455,7 +5555,7 @@ if (
 
 
 /*
- * 2. REFER NCIA CONTEXTUAL
+ * 2. REFERÔøΩNCIA CONTEXTUAL
  *
  * Exemplos:
  * "esse"
@@ -5477,10 +5577,10 @@ if (
 
 
 /*
- * 3. REFER NCIA "LAST"
+ * 3. REFERÔøΩNCIA "LAST"
  *
- * SeguranÁa adicional para:
- * "o ˙ltimo"
+ * SeguranÔøΩa adicional para:
+ * "o ÔøΩltimo"
  */
 if (
     itemIndex < 0 &&
@@ -5848,7 +5948,7 @@ if (
 
     /**
  * =====================================================
- * SUBSTITUI«√O DIRETA NO CARRINHO
+ * SUBSTITUIÔøΩÔøΩO DIRETA NO CARRINHO
  * =====================================================
  *
  * Exemplos:
@@ -5857,7 +5957,7 @@ if (
  * "substitui o terceiro por Double Cheese"
  * "troca esse por Chicken Burger"
  * "troca aquele por Double Cheese"
- * "troca o ˙ltimo por Classic Burger"
+ * "troca o ÔøΩltimo por Classic Burger"
  */
 
 if (
@@ -5883,12 +5983,12 @@ if (
 
 
     /*
-     * 1. POSI«√O EXPLÕCITA
+     * 1. POSIÔøΩÔøΩO EXPLÔøΩCITA
      *
      * Exemplos:
      * "segundo"
      * "terceiro"
-     * "˙ltimo"
+     * "ÔøΩltimo"
      */
     if (
         entities.productPosition !== null &&
@@ -5913,7 +6013,7 @@ if (
 
 
     /*
-     * 2. REFER NCIA CONTEXTUAL
+     * 2. REFERÔøΩNCIA CONTEXTUAL
      *
      * Exemplos:
      * "esse"
@@ -5935,7 +6035,7 @@ if (
 
 
     /*
-     * 3. REFER NCIA "LAST"
+     * 3. REFERÔøΩNCIA "LAST"
      */
     if (
         itemIndex < 0 &&
@@ -5984,8 +6084,8 @@ if (
  * Se o cliente informou uma nova quantidade,
  * usamos essa quantidade.
  *
- * Caso contr·rio, preservamos a quantidade
- * que j· estava no carrinho.
+ * Caso contrÔøΩrio, preservamos a quantidade
+ * que jÔøΩ estava no carrinho.
  */
 const quantity =
     intelligenceQuantity &&
@@ -6022,7 +6122,7 @@ const quantity =
 
 
             /*
-             * 8. SUBSTITUIR NO MESMO ÕNDICE
+             * 8. SUBSTITUIR NO MESMO ÔøΩNDICE
              */
             cart[itemIndex] =
                 replacement;
@@ -6085,7 +6185,7 @@ const quantity =
              * 12. RESPOSTA
              */
             return (
-                `? *${oldProduct.product_name}* foi substituÌdo por ` +
+                `? *${oldProduct.product_name}* foi substituÔøΩdo por ` +
                 `*${replacementProduct.name}* (${quantity} un.).\n\n`+
 
                 `${formatCart(cart)}\n\n` +
@@ -6261,7 +6361,7 @@ const quantity =
 
 
             return (
-                '?? N„o consegui identificar o item que deseja substituir.'
+                '?? NÔøΩo consegui identificar o item que deseja substituir.'
             );
         }
 
