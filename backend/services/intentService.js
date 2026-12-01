@@ -1186,6 +1186,50 @@ function detectIntent(message) {
 
 
     // =====================================================
+    // CONSULTA DE PRODUTO POR PADRÃO LINGUÍSTICO
+    // =====================================================
+    //
+    // Reconhece perguntas sobre a existência/oferta de um
+    // item específico. O item concreto permanece dinâmico.
+    // A resolução do produto pertence às camadas superiores.
+    //
+    // Exemplos:
+    // "tem batata"
+    // "tens pizza"
+    // "voces tem camisas"
+    // "voces vendem camisas"
+    // "voces oferecem este produto"
+    //
+    // =====================================================
+
+    const productQueryPatterns = [
+
+        /^tem (.+)$/,
+        /^tens (.+)$/,
+        /^voces tem (.+)$/,
+        /^voce tem (.+)$/,
+        /^voces vendem (.+)$/,
+        /^voce vende (.+)$/,
+        /^voces oferecem (.+)$/,
+        /^voce oferece (.+)$/
+    ];
+
+    const looksLikeProductQuery =
+        productQueryPatterns.some(
+            (pattern) => pattern.test(intentText)
+        );
+
+    if (looksLikeProductQuery) {
+
+        return {
+            intent: 'PRODUCT_QUERY',
+            confidence: 1,
+            text
+        };
+    }
+
+
+    // =====================================================
     // CONSULTA DE ITEM POR PADRÃO LINGUÍSTICO
     // =====================================================
     //
@@ -1210,22 +1254,32 @@ function detectIntent(message) {
 
     const menuQueryPatterns = [
 
-        /^tem (.+)$/,
+    /^o que voces tem$/,
 
-        /^voces tem (.+)$/,
+    /^quais produtos voces tem$/,
 
-        /^o que voces tem (.+)$/,
+    /^quais produtos voces vendem$/,
 
-        /^voces vendem (.+)$/,
+    /^qual o menu$/,
 
-        /^vende (.+)$/,
+    /^qual e o menu$/,
 
-        /^vendem (.+)$/,
+    /^mostra o menu$/,
 
-        /^oferecem (.+)$/,
+    /^mostre o menu$/,
 
-        /^voces oferecem (.+)$/
-    ];
+    /^ver o menu$/,
+
+    /^quero ver o menu$/,
+
+    /^quero o menu$/,
+
+    /^me mostra o menu$/,
+
+    /^me mostre o menu$/,
+
+    /^o que voces vendem$/
+];
 
 
    const looksLikeMenuQuery =

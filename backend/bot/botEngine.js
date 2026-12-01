@@ -1,4 +1,4 @@
-﻿const supabase = require('../lib/supabase');
+const supabase = require('../lib/supabase');
 const { getConversationState, clearConversationState, touchConversationActivity, updateConversationState } = require('../services/conversationStateService');
 
 const {
@@ -59,7 +59,7 @@ async function getCompany(companyId) {
     if (error) {
 
         console.error(
-            'âŒ Erro ao buscar empresa:',
+            '❌ Erro ao buscar empresa:',
             error
         );
 
@@ -95,7 +95,7 @@ async function getProducts(companyId) {
     if (error) {
 
         console.error(
-            'âŒ Erro ao buscar produtos:',
+            '❌ Erro ao buscar produtos:',
             error
         );
 
@@ -108,7 +108,7 @@ async function getProducts(companyId) {
 
 /**
  * =========================================================
- * AÃ‡Ã•ES DO MENU PRINCIPAL
+ * AÇÕES DO MENU PRINCIPAL
  * =========================================================
  */
 
@@ -125,7 +125,7 @@ function getMainMenuActions(
 
     /*
      * =====================================================
-     * EMPRESAS DE SERVIÃ‡OS
+     * EMPRESAS DE SERVIÇOS
      * =====================================================
      */
 
@@ -139,14 +139,14 @@ function getMainMenuActions(
 
             actions.push({
                 intent: 'services',
-                label: 'Ver os nossos serviÃ§os'
+                label: 'Ver os nossos serviços'
             });
         }
 
 
         actions.push({
             intent: 'service_request',
-            label: 'Solicitar um serviÃ§o / orÃ§amento'
+            label: 'Solicitar um serviço / orçamento'
         });
 
     }
@@ -185,13 +185,13 @@ function getMainMenuActions(
 
     /*
      * =====================================================
-     * LOCALIZAÃ‡ÃƒO
+     * LOCALIZAÇÃO
      * =====================================================
      */
 
     actions.push({
         intent: 'location',
-        label: 'Ver localizaÃ§Ã£o'
+        label: 'Ver localização'
     });
 
 
@@ -233,7 +233,7 @@ function getMainMenu(
 
     const welcomeMessage =
         company.welcome_message ||
-        `ðŸ‘‹ OlÃ¡! Bem-vindo Ã  ${company.name}!`;
+        `👋 Olá! Bem-vindo à ${company.name}!`;
 
     const actions =
         getMainMenuActions(
@@ -251,12 +251,12 @@ function getMainMenu(
     ) {
 
         menu +=
-            `${action.number}ï¸âƒ£ ${action.label}\n`;
+            `${action.number}️⃣ ${action.label}\n`;
     }
 
 
     menu +=
-        '\nDigite o nÃºmero da opÃ§Ã£o desejada.';
+        '\nDigite o número da opção desejada.';
 
 
     return menu;
@@ -265,7 +265,7 @@ function getMainMenu(
 
 /**
  * =========================================================
- * MENU DE OPÃ‡Ã•ES
+ * MENU DE OPÇÕES
  * =========================================================
  */
 
@@ -289,7 +289,7 @@ function getMenuOptions(
     ) {
 
         menu +=
-            `${action.number}ï¸âƒ£ ${action.label}\n`;
+            `${action.number}️⃣ ${action.label}\n`;
     }
 
 
@@ -319,14 +319,14 @@ async function showProductsMenu(
     ) {
 
         return (
-            'ðŸ˜• Neste momento nÃ£o existem ' +
-            'produtos disponÃ­veis.'
+            '😕 Neste momento não existem ' +
+            'produtos disponíveis.'
         );
     }
 
 
     let resposta =
-        `ðŸ” *MENU ${companyName.toUpperCase()}*\n\n`;
+        `🍔 *MENU ${companyName.toUpperCase()}*\n\n`;
 
 
     products.forEach(
@@ -336,13 +336,13 @@ async function showProductsMenu(
         ) => {
 
             resposta +=
-                `${index + 1}. ${product.name} â€” ${product.price} MT\n`;
+                `${index + 1}. ${product.name} — ${product.price} MT\n`;
         }
     );
 
 
     resposta +=
-        '\nDigite o nÃºmero ou nome do produto.';
+        '\nDigite o número ou nome do produto.';
 
 
     return resposta;
@@ -351,7 +351,7 @@ async function showProductsMenu(
 
 /**
  * =========================================================
- * MENU DE SERVIÃ‡OS
+ * MENU DE SERVIÇOS
  * =========================================================
  */
 
@@ -371,14 +371,14 @@ async function showServicesMenu(
     ) {
 
         return (
-            'ðŸ˜• Neste momento nÃ£o existem ' +
-            'serviÃ§os disponÃ­veis.'
+            '😕 Neste momento não existem ' +
+            'serviços disponíveis.'
         );
     }
 
 
     let resposta =
-        `ðŸŒ¿ *SERVIÃ‡OS ${companyName.toUpperCase()}*\n\n`;
+        `🌿 *SERVIÇOS ${companyName.toUpperCase()}*\n\n`;
 
 
     services.forEach(
@@ -388,7 +388,7 @@ async function showServicesMenu(
         ) => {
 
             let price =
-                'Sob orÃ§amento';
+                'Sob orçamento';
 
 
             if (
@@ -412,7 +412,7 @@ async function showServicesMenu(
 
 
             resposta +=
-                `${index + 1}. ${service.name} â€” ${price}\n`;
+                `${index + 1}. ${service.name} — ${price}\n`;
 
 
             if (
@@ -427,7 +427,7 @@ async function showServicesMenu(
 
 
     resposta +=
-        '\nDigite o nÃºmero ou nome do serviÃ§o.';
+        '\nDigite o número ou nome do serviço.';
 
 
     return resposta;
@@ -480,12 +480,12 @@ function formatCart(
         cart.length === 0
     ) {
 
-        return 'ðŸ›’ O seu carrinho estÃ¡ vazio.';
+        return '🛒 O seu carrinho está vazio.';
     }
 
 
     let resposta =
-        'ðŸ›’ *Resumo do pedido*\n\n';
+        '🛒 *Resumo do pedido*\n\n';
 
 
     cart.forEach(
@@ -500,7 +500,7 @@ function formatCart(
 
 
             resposta +=
-                `${index + 1}. ${item.quantity}x ${item.product_name} â€” ${subtotal} MT\n`;
+                `${index + 1}. ${item.quantity}x ${item.product_name} — ${subtotal} MT\n`;
         }
     );
 
@@ -512,7 +512,7 @@ function formatCart(
 
 
     resposta +=
-        `\nðŸ’µ *Total: ${total} MT*`;
+        `\n💵 *Total: ${total} MT*`;
 
 
     return resposta;
@@ -596,14 +596,14 @@ function formatCartForEditing(
     ) {
 
         return (
-            'ðŸ›’ O carrinho estÃ¡ vazio.\n\n' +
+            '🛒 O carrinho está vazio.\n\n' +
             'Adicione um produto primeiro.'
         );
     }
 
 
     let resposta =
-        'âœï¸ *Alterar carrinho*\n\n';
+        '✏️ *Alterar carrinho*\n\n';
 
 
     cart.forEach(
@@ -619,8 +619,8 @@ function formatCartForEditing(
 
 
     resposta +=
-        '\nDigite o nÃºmero do produto que deseja alterar.\n' +
-        '0ï¸âƒ£ Voltar';
+        '\nDigite o número do produto que deseja alterar.\n' +
+        '0️⃣ Voltar';
 
 
     return resposta;
@@ -629,7 +629,7 @@ function formatCartForEditing(
 
 /**
  * =========================================================
- * HORÃRIOS
+ * HORÁRIOS
  * =========================================================
  */
 
@@ -643,8 +643,8 @@ function formatBusinessHours(
     ) {
 
         return (
-            'ðŸ•’ O horÃ¡rio de funcionamento ' +
-            'ainda nÃ£o foi configurado para esta empresa.'
+            '🕒 O horário de funcionamento ' +
+            'ainda não foi configurado para esta empresa.'
         );
     }
 
@@ -656,7 +656,7 @@ function formatBusinessHours(
         },
         {
             key: 'tuesday',
-            name: 'TerÃ§a-feira'
+            name: 'Terça-feira'
         },
         {
             key: 'wednesday',
@@ -672,7 +672,7 @@ function formatBusinessHours(
         },
         {
             key: 'saturday',
-            name: 'SÃ¡bado'
+            name: 'Sábado'
         },
         {
             key: 'sunday',
@@ -695,7 +695,7 @@ function formatBusinessHours(
         ) {
 
             resposta +=
-                `ðŸ“… ${day.name}: NÃ£o configurado\n`;
+                `📅 ${day.name}: Não configurado\n`;
 
             return;
         }
@@ -706,7 +706,7 @@ function formatBusinessHours(
         ) {
 
             resposta +=
-                `ðŸš« ${day.name}: Fechado\n`;
+                `🚫 ${day.name}: Fechado\n`;
 
             return;
         }
@@ -720,7 +720,7 @@ function formatBusinessHours(
 
 
         resposta +=
-            `ðŸ“… ${day.name}: ${open} - ${close}\n`;
+            `📅 ${day.name}: ${open} - ${close}\n`;
     });
 
 
@@ -873,11 +873,11 @@ function getNextOpening(
     const dayLabels = {
         sunday: 'Domingo',
         monday: 'Segunda-feira',
-        tuesday: 'TerÃ§a-feira',
+        tuesday: 'Terça-feira',
         wednesday: 'Quarta-feira',
         thursday: 'Quinta-feira',
         friday: 'Sexta-feira',
-        saturday: 'SÃ¡bado'
+        saturday: 'Sábado'
     };
 
 
@@ -934,7 +934,7 @@ function getNextOpening(
 
 /**
  * =========================================================
- * EXPIRAÃ‡ÃƒO
+ * EXPIRAÇÃO
  * =========================================================
  */
 
@@ -975,7 +975,7 @@ function hasConversationExpired(
 
 /**
  * =========================================================
- * INTERRUPÃ‡Ã•ES
+ * INTERRUPÇÕES
  * =========================================================
  */
 
@@ -1008,7 +1008,7 @@ function shouldInterruptConversation(
 
 /**
  * =========================================================
- * RESOLUÃ‡ÃƒO INTELIGENTE DE PRODUTO
+ * RESOLUÇÃO INTELIGENTE DE PRODUTO
  * =========================================================
  */
 
@@ -1052,7 +1052,7 @@ async function resolveProductCandidate(
     } catch (error) {
 
         console.error(
-            'âŒ Erro ao resolver produto:',
+            '❌ Erro ao resolver produto:',
             error
         );
 
@@ -1082,7 +1082,7 @@ function extractQuantityProductCandidate(text) {
     candidate =
         candidate
             .replace(
-                /^s[oó]\s+/i,
+                /^s[o�]\s+/i,
                 ''
             );
 
@@ -1111,12 +1111,12 @@ function extractQuantityProductCandidate(text) {
 
 /**
  * =========================================================
- * RESOLUÃ‡ÃƒO INTELIGENTE DE SERVIÃ‡O
+ * RESOLUÇÃO INTELIGENTE DE SERVIÇO
  * =========================================================
  *
- * O serviceService Ã© responsÃ¡vel por procurar:
+ * O serviceService é responsável por procurar:
  *
- * 1. nome real do serviÃ§o
+ * 1. nome real do serviço
  * 2. alias da empresa
  *
  * Sempre utilizando companyId.
@@ -1163,7 +1163,7 @@ async function resolveServiceCandidate(
     } catch (error) {
 
         console.error(
-            'âŒ Erro ao resolver serviÃ§o:',
+            '❌ Erro ao resolver serviço:',
             error
         );
 
@@ -1172,12 +1172,6 @@ async function resolveServiceCandidate(
 }
 
 
-/**
- * =========================================================
- * NORMALIZA QUANTIDADE
- * =========================================================
- */
-
 function getIntelligenceQuantity(
     intelligence
 ) {
@@ -1185,13 +1179,40 @@ function getIntelligenceQuantity(
     const entityQuantity =
         intelligence?.entities?.quantity;
 
-    let quantity =
-        entityQuantity;
+    const productAttributeQuery =
+        intelligence?.entities?.productAttributeQuery;
 
     /*
-     * Algumas ações estruturadas, como
+     * Um valor num�rico capturado simultaneamente como
+     * quantity e como valor de atributo pertence ao
+     * atributo, n�o � quantidade do produto.
+     *
+     * Exemplo:
+     *
+     * "esse sapato tem tamanho 35?"
+     *
+     * intelligence.entities:
+     *   quantity = 35
+     *   productAttributeQuery.value = "35"
+     *
+     * Nesse caso, 35 n�o pode virar quantidade.
+     */
+    const quantityBelongsToAttribute =
+        productAttributeQuery?.hasValue === true &&
+        entityQuantity !== null &&
+        entityQuantity !== undefined &&
+        String(entityQuantity) ===
+            String(productAttributeQuery.value);
+
+    let quantity =
+        quantityBelongsToAttribute
+            ? null
+            : entityQuantity;
+
+    /*
+     * Algumas a��es estruturadas, como
      * change_quantity, carregam a quantidade
-     * diretamente dentro da própria action.
+     * diretamente dentro da pr�pria action.
      *
      * Exemplo:
      *
@@ -1204,8 +1225,8 @@ function getIntelligenceQuantity(
      *   }
      * }
      *
-     * Se entities.quantity não existir,
-     * usamos a quantidade da ação estruturada.
+     * Se entities.quantity n�o existir,
+     * usamos a quantidade da a��o estruturada.
      */
     if (
         quantity === null ||
@@ -1259,7 +1280,7 @@ function getIntelligenceQuantity(
 
 /**
  * =========================================================
- * MEMÃ“RIA CONTEXTUAL DE PRODUTO
+ * MEMÓRIA CONTEXTUAL DE PRODUTO
  * =========================================================
  */
 
@@ -1301,7 +1322,7 @@ function createProductContext(product, variant = null) {    if (!product) {     
 
 /**
  * =========================================================
- * RESOLUÃ‡ÃƒO DE REFERÃŠNCIAS CONTEXTUAIS
+ * RESOLUÇÃO DE REFERÊNCIAS CONTEXTUAIS
  * =========================================================
  */
 
@@ -1318,18 +1339,18 @@ function isContextualProductReference(text) {
 
     return (
 
-        // Referências diretas
+        // Refer�ncias diretas
         /^(esse|essa|aquele|aquela)$/i.test(value) ||
 
-        // Referências com produto/item
+        // Refer�ncias com produto/item
         /^(esse|essa|aquele|aquela)\s+(produto|item)$/i.test(value) ||
 
-        // Referências com "mesmo"
+        // Refer�ncias com "mesmo"
         /^(esse|essa|aquele|aquela)\s+(mesmo|mesma)$/i.test(value) ||
 
         /^(o|a)\s+mesm[oa]$/i.test(value) ||
 
-        // Ações + referência
+        // A��es + refer�ncia
         /^(quero|manda|adiciona|adicionar|coloca|pega|vou querer)\s+(esse|essa|aquele|aquela)$/i.test(value) ||
 
         /^(quero|manda|adiciona|adicionar|coloca|pega|vou querer)\s+(esse|essa|aquele|aquela)\s+(produto|item)$/i.test(value) ||
@@ -1339,10 +1360,10 @@ function isContextualProductReference(text) {
 
         /^(mais|adiciona mais|quero mais|manda mais)\s+(desse|dessa|daquele|daquela)\s+(produto|item)$/i.test(value) ||
 
-        // Referência ao último produto
-        /^(o|a)?\s*últim[oa]$/i.test(value) ||
+        // Refer�ncia ao �ltimo produto
+        /^(o|a)?\s*�ltim[oa]$/i.test(value) ||
 
-        /^(o|a)?\s*últim[oa]\s+(produto|item)$/i.test(value) ||
+        /^(o|a)?\s*�ltim[oa]\s+(produto|item)$/i.test(value) ||
 
         // "aquele de antes", etc.
         /^(esse|essa|aquele|aquela)\s+(de\s+antes|anterior)$/i.test(value) ||
@@ -1379,7 +1400,7 @@ function resolveContextualProduct(
 
 /**
  * =========================================================
- * DETECÇÃO DE AÇÃO COMPOSTA NO CARRINHO
+ * DETEC��O DE A��O COMPOSTA NO CARRINHO
  * =========================================================
  */
 
@@ -1403,7 +1424,7 @@ function isCompositeCartAction(text) {
 
 /**
  * =========================================================
- * EXTRAIR AÇÕES COMPOSTAS DO CARRINHO
+ * EXTRAIR A��ES COMPOSTAS DO CARRINHO
  * =========================================================
  */
 
@@ -1439,7 +1460,7 @@ function parseCompositeCartAction(text) {
 
 /**
  * =========================================================
- * DETECÃ‡ÃƒO DE CONFIRMAÃ‡ÃƒO
+ * DETECÇÃO DE CONFIRMAÇÃO
  * =========================================================
  */
 
@@ -1456,14 +1477,14 @@ function isNegativeConfirmation(text) {
 
     if (!text) return false;
 
-    return /^(nÃ£o|nao|n|no|nÃ£o quero|nao quero|deixa|deixa estar|cancelar|cancela)$/i
+    return /^(não|nao|n|no|não quero|nao quero|deixa|deixa estar|cancelar|cancela)$/i
         .test(String(text).trim());
 }
 
 
 /**
  * =========================================================
- * QUANTIDADE + REFERÃŠNCIA CONTEXTUAL
+ * QUANTIDADE + REFERÊNCIA CONTEXTUAL
  * =========================================================
  */
 
@@ -1476,7 +1497,7 @@ function extractContextualQuantity(text) {
         .trim();
 
     const match = value.match(
-        /\b(\d+|um|uma|dois|duas|tres|trÃªs|quatro|cinco|seis|sete|oito|nove|dez)\b/
+        /\b(\d+|um|uma|dois|duas|tres|três|quatro|cinco|seis|sete|oito|nove|dez)\b/
     );
 
     if (!match) return null;
@@ -1487,7 +1508,7 @@ function extractContextualQuantity(text) {
         dois: 2,
         duas: 2,
         tres: 3,
-        trÃªs: 3,
+        três: 3,
         quatro: 4,
         cinco: 5,
         seis: 6,
@@ -1582,7 +1603,7 @@ async function processAddProductActions(
     const resolvedProducts = [];
 
     // Primeiro resolve TODOS os produtos.
-    // Só depois altera o carrinho.
+    // S� depois altera o carrinho.
     for (const action of addActions) {
 
     const contextualQuantity =
@@ -1605,7 +1626,7 @@ async function processAddProductActions(
 
     if (!product) {
             console.warn(
-                '⚠️ Ação add_product não pôde ser resolvida:',
+                '?? A��o add_product n�o p�de ser resolvida:',
                 {
                     companyId,
                     candidate: action.candidate
@@ -1623,7 +1644,7 @@ async function processAddProductActions(
 
         if (!productContext?.product_id) {
             console.warn(
-                '⚠️ Produto resolvido sem product_id:',
+                '?? Produto resolvido sem product_id:',
                 product
             );
 
@@ -1691,17 +1712,17 @@ const quantity =
         resolvedProducts
             .map(
                 item =>
-                    `• ${item.quantity}x ${item.productContext.product_name}`
+                    `� ${item.quantity}x ${item.productContext.product_name}`
             )
             .join('\n');
 
     return {
         handled: true,
         response:
-            `✅ Adicionei ao pedido:\n\n` +
+            `? Adicionei ao pedido:\n\n` +
             `${addedSummary}\n\n` +
             `${formatCart(cart)}\n\n` +
-            `💵 *Total: ${total} MT*\n\n` +
+            `?? *Total: ${total} MT*\n\n` +
             'Deseja adicionar mais alguma coisa ou finalizar o pedido?'
     };
 }
@@ -1754,7 +1775,7 @@ async function processMessage(
 
     /**
      * =====================================================
-     * EXPIRAÃ‡ÃƒO
+     * EXPIRAÇÃO
      * =====================================================
      */
 
@@ -1816,7 +1837,7 @@ async function processMessage(
     ) {
 
         console.error(
-            'âŒ Empresa nÃ£o encontrada:',
+            '❌ Empresa não encontrada:',
             companyId
         );
 
@@ -1826,7 +1847,7 @@ async function processMessage(
 
     /**
      * =====================================================
-     * CONFIGURAÃ‡Ã•ES DO BOT
+     * CONFIGURAÇÕES DO BOT
      * =====================================================
      */
 
@@ -1841,7 +1862,7 @@ async function processMessage(
     ) {
 
         console.error(
-            'âŒ ConfiguraÃ§Ãµes do bot nÃ£o encontradas.'
+            '❌ Configurações do bot não encontradas.'
         );
 
         return null;
@@ -1868,7 +1889,7 @@ async function processMessage(
 
     /**
      * =====================================================
-     * INFORMAÇÕES DISPONÍVEIS DA EMPRESA
+     * INFORMA��ES DISPON�VEIS DA EMPRESA
      * =====================================================
      *
      * O Knowledge Engine apenas interpreta a pergunta.
@@ -1889,7 +1910,7 @@ async function processMessage(
     ) {
 
         console.error(
-            '❌ Erro ao carregar company_information:',
+            '? Erro ao carregar company_information:',
             companyInformationResult.error
         );
 
@@ -1902,7 +1923,7 @@ async function processMessage(
 
     /**
      * =====================================================
-     * CENTRO DE INTELIGÃŠNCIA CONVERSACIONAL
+     * CENTRO DE INTELIGÊNCIA CONVERSACIONAL
      * =====================================================
      */
 
@@ -1922,7 +1943,7 @@ async function processMessage(
 
     /**
      * =====================================================
-     * ENTIDADES EXTRAÃDAS PELO CÃ‰REBRO
+     * ENTIDADES EXTRAÍDAS PELO CÉREBRO
      * =====================================================
      */
 
@@ -1939,12 +1960,12 @@ async function processMessage(
 
 
   /*
- * Algumas frases naturais de alteração de quantidade,
- * como "fica só 1 chicken", podem ser classificadas
- * corretamente como change_quantity, mas o cérebro
- * não preencher entities.productCandidate.
+ * Algumas frases naturais de altera��o de quantidade,
+ * como "fica s� 1 chicken", podem ser classificadas
+ * corretamente como change_quantity, mas o c�rebro
+ * n�o preencher entities.productCandidate.
  *
- * Nesse caso, extraímos o produto da própria mensagem.
+ * Nesse caso, extra�mos o produto da pr�pria mensagem.
  */
 if (
     !productCandidate &&
@@ -1953,13 +1974,13 @@ if (
 
     const quantityProductMatch =
         rawMessage.match(
-            /(?:fica|ficar|deixa|deixar|mantem|mantém|passa|passar)\s+(?:so|só)\s*\d+\s+(.+)$/i
+            /(?:fica|ficar|deixa|deixar|mantem|mant�m|passa|passar)\s+(?:so|s�)\s*\d+\s+(.+)$/i
         ) ||
         rawMessage.match(
-            /(?:fica|ficar|deixa|deixar|mantem|mantém|passa|passar)\s+\d+\s+(.+)$/i
+            /(?:fica|ficar|deixa|deixar|mantem|mant�m|passa|passar)\s+\d+\s+(.+)$/i
         ) ||
         rawMessage.match(
-            /^(?:so|só)\s*\d+\s+(.+)$/i
+            /^(?:so|s�)\s*\d+\s+(.+)$/i
         );
 
     if (
@@ -2022,7 +2043,7 @@ const hasAddProductActions =
 
 
 console.log(
-    '🧠 INTELLIGENCE ACTIONS:',
+    '?? INTELLIGENCE ACTIONS:',
     JSON.stringify(
         intelligenceActions,
         null,
@@ -2049,7 +2070,7 @@ console.log(
 
     /**
      * =====================================================
-     * REFERÃŠNCIA CONTEXTUAL DE PRODUTO
+     * REFERÊNCIA CONTEXTUAL DE PRODUTO
      * =====================================================
      */
 
@@ -2065,15 +2086,15 @@ console.log(
 
 
 /*
- * Algumas alterações de quantidade são detectadas
+ * Algumas altera��es de quantidade s�o detectadas
  * corretamente em intelligence.actions, mesmo quando
  * entities.productCandidate permanece vazio.
  *
  * Exemplo:
- * "fica só 1 chicken"
+ * "fica s� 1 chicken"
  *
- * Nesse caso, usamos o produto indicado pela própria
- * ação change_quantity.
+ * Nesse caso, usamos o produto indicado pela pr�pria
+ * a��o change_quantity.
  */
 if (
     !resolvedProductCandidate
@@ -2124,11 +2145,11 @@ if (
 
 
     /**
-     * Log temporÃ¡rio do cÃ©rebro.
+     * Log temporário do cérebro.
      */
 
     console.log(
-        'ðŸ§  INTELIGÃŠNCIA CONVERSACIONAL:',
+        '🧠 INTELIGÊNCIA CONVERSACIONAL:',
         {
             message: rawMessage,
             state,
@@ -2181,8 +2202,8 @@ if (
 
 
         return (
-            'â„¹ï¸ O menu e a consulta de produtos ou serviÃ§os ' +
-            'nÃ£o estÃ£o disponÃ­veis neste momento.'
+            'ℹ️ O menu e a consulta de produtos ou serviços ' +
+            'não estão disponíveis neste momento.'
         );
     }
 
@@ -2199,9 +2220,9 @@ if (
 
 
         return (
-            'â„¹ï¸ Os pedidos e solicitaÃ§Ãµes estÃ£o ' +
+            'ℹ️ Os pedidos e solicitações estão ' +
             'temporariamente desativados.\n\n' +
-            'Pode continuar a consultar as informaÃ§Ãµes da empresa.'
+            'Pode continuar a consultar as informações da empresa.'
         );
     }
 
@@ -2255,7 +2276,7 @@ if (
 
 /**
  * =====================================================
- * SAUDAÃ‡ÃƒO
+ * SAUDAÇÃO
  * =====================================================
  */
 
@@ -2275,7 +2296,7 @@ if (
 
     const welcomeMessage =
         company.welcome_message ||
-        `👋 Olá! Bem-vindo à ${company.name}!`;
+        `?? Ol�! Bem-vindo � ${company.name}!`;
 
 
     return (
@@ -2302,7 +2323,7 @@ if (
 
 
         return (
-            'âŒ A operação atual foi cancelada.\n\n' +
+            '❌ A opera��o atual foi cancelada.\n\n' +
             getMainMenu(
                 company,
                 settings
@@ -2336,7 +2357,7 @@ if (
 
     /**
      * =====================================================
-     * INTERRUPÃ‡ÃƒO DE FLUXO
+     * INTERRUPÇÃO DE FLUXO
      * =====================================================
      */
 
@@ -2350,7 +2371,7 @@ if (
     )
 ) {
         console.log(
-            `ðŸ”„ Interrompendo fluxo "${state}" ` +
+            `🔄 Interrompendo fluxo "${state}" ` +
             `para tratar "${intent}".`
         );
 
@@ -2364,7 +2385,7 @@ if (
     
     /**
  * =====================================================
- * PROCESSAMENTO DE MÚLTIPLAS AÇÕES DE PRODUTO
+ * PROCESSAMENTO DE M�LTIPLAS A��ES DE PRODUTO
  * =====================================================
  *
  * Exemplo:
@@ -2385,7 +2406,7 @@ if (
  *   }
  * ]
  *
- * Cada produto é resolvido separadamente usando
+ * Cada produto � resolvido separadamente usando
  * companyId para preservar o isolamento multiempresa.
  */
 
@@ -2409,8 +2430,8 @@ if (
     ) {
 
         /**
-         * Se alguma ação não puder ser resolvida,
-         * permanecemos em silêncio.
+         * Se alguma a��o n�o puder ser resolvida,
+         * permanecemos em sil�ncio.
          */
         if (
             !addProductResult.response
@@ -2439,8 +2460,8 @@ if (
  *
  * entities.productAttributeQuery
  *
- * A resolução real vem do catálogo da empresa.
- * Tudo é filtrado por companyId.
+ * A resolu��o real vem do cat�logo da empresa.
+ * Tudo � filtrado por companyId.
  * =====================================================
  */
 
@@ -2468,7 +2489,7 @@ if (
      * 1. IDENTIFICAR O PRODUTO
      * -------------------------------------------------
      *
-     * Primeiro usamos a referência contextual.
+     * Primeiro usamos a refer�ncia contextual.
      * Ex:
      *
      * Cliente:
@@ -2479,7 +2500,7 @@ if (
      *
      * O produto vem de contextualProduct.
      *
-     * Se não houver contexto, usamos productCandidate.
+     * Se n�o houver contexto, usamos productCandidate.
      * -------------------------------------------------
      */
 
@@ -2502,11 +2523,11 @@ if (
 
     /**
      * Sem produto identificado,
-     * não devemos inventar uma resposta.
+     * n�o devemos inventar uma resposta.
      *
      * Regra do SaaS:
-     * quando não há confiança suficiente,
-     * silêncio.
+     * quando n�o h� confian�a suficiente,
+     * sil�ncio.
      */
     if (
         !attributeProduct
@@ -2556,7 +2577,7 @@ if (
 
 
         /**
-         * Encontrou exatamente a combinação.
+         * Encontrou exatamente a combina��o.
          */
         if (
             variant
@@ -2569,7 +2590,7 @@ if (
 
 
             return (
-                `✅ Sim, *${productName}* ` +
+                `? Sim, *${productName}* ` +
                 `tem ${attribute} *${value}*.`
             );
         }
@@ -2581,8 +2602,8 @@ if (
          * esse atributo?
          * -------------------------------------------------
          *
-         * Só podemos responder "não" quando realmente
-         * existe informação desse atributo no catálogo.
+         * S� podemos responder "n�o" quando realmente
+         * existe informa��o desse atributo no cat�logo.
          */
 
         const availableValues =
@@ -2599,11 +2620,11 @@ if (
         ) {
 
             /**
-             * O catálogo não possui informação suficiente.
+             * O cat�logo n�o possui informa��o suficiente.
              *
-             * Não inventar.
-             * Não dizer "não".
-             * Silêncio.
+             * N�o inventar.
+             * N�o dizer "n�o".
+             * Sil�ncio.
              */
             return null;
         }
@@ -2616,9 +2637,9 @@ if (
 
 
         return (
-            `❌ Não, *${productName}* ` +
-            `não tem ${attribute} *${value}*.\n\n` +
-            `Disponível: ${availableValues.join(', ')}`
+            `? N�o, *${productName}* ` +
+            `n�o tem ${attribute} *${value}*.\n\n` +
+            `Dispon�vel: ${availableValues.join(', ')}`
         );
     }
 
@@ -2644,8 +2665,8 @@ if (
 
 
     /**
-     * Se o catálogo não tiver esse atributo
-     * configurado, não inventar.
+     * Se o cat�logo n�o tiver esse atributo
+     * configurado, n�o inventar.
      */
     if (
         !Array.isArray(availableValues) ||
@@ -2662,10 +2683,10 @@ if (
 
 
     return (
-        `📦 *${productName}*\n\n` +
-        `Opções de ${attribute}:\n` +
+        `?? *${productName}*\n\n` +
+        `Op��es de ${attribute}:\n` +
         availableValues
-            .map(value => `• ${value}`)
+            .map(value => `� ${value}`)
             .join('\n')
     );
 }
@@ -2674,7 +2695,7 @@ if (
 
     /**
      * =====================================================
-     * CONSULTA DE PREÃ‡O DE PRODUTO
+     * CONSULTA DE PREÇO DE PRODUTO
      * =====================================================
      */
 
@@ -2697,15 +2718,15 @@ if (
         if (!product) {
 
             return (
-                `ðŸ¤” NÃ£o encontrei *${productCandidate}* no nosso menu.`
+                `🤔 Não encontrei *${productCandidate}* no nosso menu.`
             );
 
         }
 
 
         return (
-            `ðŸ” *${product.name}*\n\n` +
-            `ðŸ’° PreÃ§o: *${product.price} MT*`
+            `🍔 *${product.name}*\n\n` +
+            `💰 Preço: *${product.price} MT*`
         );
     }
 
@@ -2736,8 +2757,8 @@ if (
     if (product) {
 
         return (
-            `✅ Sim, temos *${product.name}*.\n\n` +
-            `💰 Preço: *${product.price} MT*\n\n` +
+            `? Sim, temos *${product.name}*.\n\n` +
+            `?? Pre�o: *${product.price} MT*\n\n` +
             'Deseja adicionar ao pedido?'
         );
 
@@ -2761,7 +2782,7 @@ if (
     ) {
 
         return (
-            `❌ Não temos *${productCandidate}* disponível no menu.`
+            `? N�o temos *${productCandidate}* dispon�vel no menu.`
         );
 
     }
@@ -2777,15 +2798,15 @@ if (
         if (!candidate) {
 
             return (
-                `❌ Não foi possível identificar o produto *${productCandidate}*.`
+                `? N�o foi poss�vel identificar o produto *${productCandidate}*.`
             );
 
         }
 
         return (
-            `🤔 Talvez esteja a procurar *${candidate.name}*.\n\n` +
-            `💰 Preço: *${candidate.price} MT*\n\n` +
-            'É esse produto que deseja?'
+            `?? Talvez esteja a procurar *${candidate.name}*.\n\n` +
+            `?? Pre�o: *${candidate.price} MT*\n\n` +
+            '� esse produto que deseja?'
         );
 
     }
@@ -2801,7 +2822,7 @@ if (
                         candidate.product;
 
                     return (
-                        `${index + 1}️⃣ *${product.name}* — ${product.price} MT`
+                        `${index + 1}?? *${product.name}* � ${product.price} MT`
                     );
                 }
             )
@@ -2809,7 +2830,7 @@ if (
 
 
     return (
-    `✅ Sim, temos opções de *${productCandidate}* no nosso menu:\n\n` +
+    `? Sim, temos op��es de *${productCandidate}* no nosso menu:\n\n` +
     `${options}\n\n` +
     `Qual deseja?`
 );
@@ -2818,7 +2839,7 @@ if (
 
     /**
      * =====================================================
-     * RESOLUÃ‡ÃƒO DE PRODUTO POR CONTEXTO
+     * RESOLUÇÃO DE PRODUTO POR CONTEXTO
      * =====================================================
      */
 
@@ -2895,10 +2916,10 @@ if (
 
 
                 return (
-                    `âœ… Adicionei *${product.name}* ` +
+                    `✅ Adicionei *${product.name}* ` +
                     `(${intelligenceQuantity}x) ao seu pedido.\n\n` +
                     `${formatCart(cart)}\n\n` +
-                    `ðŸ’µ Total: *${total} MT*`
+                    `💵 Total: *${total} MT*`
                 );
             }
 
@@ -2925,8 +2946,8 @@ if (
 
 
             return (
-                `ðŸ” *${product.name}*\n\n` +
-                `ðŸ’° PreÃ§o: *${product.price} MT*\n\n` +
+                `🍔 *${product.name}*\n\n` +
+                `💰 Preço: *${product.price} MT*\n\n` +
                 `Quantas unidades deseja?`
             );
         }
@@ -2935,7 +2956,7 @@ if (
 
     /**
      * =====================================================
-     * CONFIRMAÃ‡ÃƒO CONTEXTUAL
+     * CONFIRMAÇÃO CONTEXTUAL
      * =====================================================
      */
 
@@ -2993,9 +3014,9 @@ if (
 
 
             return (
-                `âœ… Adicionei *${confirmedProduct.product_name}* ao seu pedido.\n\n` +
+                `✅ Adicionei *${confirmedProduct.product_name}* ao seu pedido.\n\n` +
                 `${formatCart(cart)}\n\n` +
-                `ðŸ’µ Total: *${total} MT*\n\n` +
+                `💵 Total: *${total} MT*\n\n` +
                 `Deseja adicionar mais alguma coisa ou finalizar o pedido?`
             );
         }
@@ -3004,7 +3025,7 @@ if (
 
     /**
      * =====================================================
-     * RECUSA DE CONFIRMAÃ‡ÃƒO
+     * RECUSA DE CONFIRMAÇÃO
      * =====================================================
      */
 
@@ -3025,7 +3046,7 @@ if (
 
 
         return (
-            `Tudo bem ðŸ‘ NÃ£o adicionei esse produto.\n\n` +
+            `Tudo bem 👍 Não adicionei esse produto.\n\n` +
             `Posso ajudar com mais alguma coisa?`
         );
     }
@@ -3033,7 +3054,7 @@ if (
 
     /**
      * =====================================================
-     * REFERÃŠNCIA CONTEXTUAL + QUANTIDADE
+     * REFERÊNCIA CONTEXTUAL + QUANTIDADE
      * =====================================================
      */
 
@@ -3115,9 +3136,9 @@ if (
 
 
             return (
-                `âœ… Adicionei *${contextualQuantity}x ${product.name}* ao seu pedido.\n\n` +
+                `✅ Adicionei *${contextualQuantity}x ${product.name}* ao seu pedido.\n\n` +
                 `${formatCart(cart)}\n\n` +
-                `ðŸ’µ Total: *${total} MT*\n\n` +
+                `💵 Total: *${total} MT*\n\n` +
                 `Deseja adicionar mais alguma coisa ou finalizar o pedido?`
             );
         }
@@ -3126,7 +3147,7 @@ if (
 
     /**
      * =====================================================
-     * RESOLUÃ‡ÃƒO INTELIGENTE DE PRODUTO
+     * RESOLUÇÃO INTELIGENTE DE PRODUTO
      * =====================================================
      */
 
@@ -3210,17 +3231,17 @@ if (
 
 
                 return (
-                    `âœ… *${intelligenceQuantity}x ${product.name}* ` +
+                    `✅ *${intelligenceQuantity}x ${product.name}* ` +
                     'adicionado ao pedido.\n\n' +
 
                     `${formatCart(cart)}\n\n` +
 
                     'O que deseja fazer?\n\n' +
 
-                    '1ï¸âƒ£ Adicionar outro produto\n' +
-                    '2ï¸âƒ£ Finalizar pedido\n' +
-                    '3ï¸âƒ£ Alterar carrinho\n' +
-                    '4ï¸âƒ£ Cancelar pedido'
+                    '1️⃣ Adicionar outro produto\n' +
+                    '2️⃣ Finalizar pedido\n' +
+                    '3️⃣ Alterar carrinho\n' +
+                    '4️⃣ Cancelar pedido'
                 );
             }
 
@@ -3252,8 +3273,8 @@ if (
 
 
             return (
-                `ðŸ” *${product.name}*\n\n` +
-                `ðŸ’° PreÃ§o: ${product.price} MT\n\n` +
+                `🍔 *${product.name}*\n\n` +
+                `💰 Preço: ${product.price} MT\n\n` +
                 'Quantas unidades deseja?'
             );
         }
@@ -3262,7 +3283,7 @@ if (
 
     /**
      * =====================================================
-     * NÃšMERO DO MENU PRINCIPAL
+     * NÚMERO DO MENU PRINCIPAL
      * =====================================================
      */
 
@@ -3296,7 +3317,7 @@ if (
 
     /**
      * =====================================================
-     * SERVIÃ‡OS â€” LISTA
+     * SERVIÇOS — LISTA
      * =====================================================
      */
 
@@ -3315,8 +3336,8 @@ if (
         ) {
 
             return (
-                'ðŸ˜• Neste momento nÃ£o existem ' +
-                'serviÃ§os disponÃ­veis.'
+                '😕 Neste momento não existem ' +
+                'serviços disponíveis.'
             );
         }
 
@@ -3332,7 +3353,7 @@ if (
 
 
         /**
-         * 1. SeleÃ§Ã£o por nÃºmero.
+         * 1. Seleção por número.
          */
 
         if (
@@ -3349,16 +3370,16 @@ if (
 
 
         /**
-         * 2. SeleÃ§Ã£o inteligente:
+         * 2. Seleção inteligente:
          *
          * Knowledge Engine
-         *       â†“
+         *       ↓
          * serviceCandidate
-         *       â†“
+         *       ↓
          * resolveServiceCandidate()
-         *       â†“
+         *       ↓
          * serviceService
-         *       â†“
+         *       ↓
          * nome ou alias da empresa
          */
 
@@ -3379,7 +3400,7 @@ if (
          * 3. Fallback para o texto original.
          *
          * Isto preserva compatibilidade com mensagens
-         * simples que o Knowledge Engine nÃ£o tenha
+         * simples que o Knowledge Engine não tenha
          * convertido em candidato.
          */
 
@@ -3425,7 +3446,7 @@ if (
 
 
             let price =
-                'Sob orÃ§amento';
+                'Sob orçamento';
 
 
             if (
@@ -3449,7 +3470,7 @@ if (
 
 
             return (
-                `ðŸŒ¿ *${service.name}*\n\n` +
+                `🌿 *${service.name}*\n\n` +
 
                 (
                     service.description
@@ -3457,26 +3478,26 @@ if (
                         : ''
                 ) +
 
-                `ðŸ’° PreÃ§o: ${price}\n\n` +
+                `💰 Preço: ${price}\n\n` +
 
-                'Deseja solicitar este serviÃ§o?\n\n' +
+                'Deseja solicitar este serviço?\n\n' +
 
-                '1ï¸âƒ£ Sim\n' +
-                '2ï¸âƒ£ Voltar aos serviÃ§os'
+                '1️⃣ Sim\n' +
+                '2️⃣ Voltar aos serviços'
             );
         }
 
 
         return (
-            'âŒ NÃ£o encontrei esse serviÃ§o.\n\n' +
-            'Digite o nÃºmero ou nome do serviÃ§o.'
+            '❌ Não encontrei esse serviço.\n\n' +
+            'Digite o número ou nome do serviço.'
         );
     }
 
 
     /**
      * =====================================================
-     * PREÃ‡O DO SERVIÃ‡O
+     * PREÇO DO SERVIÇO
      * =====================================================
      */
 
@@ -3486,7 +3507,7 @@ if (
     ) {
 
         let price =
-            'Sob orÃ§amento';
+            'Sob orçamento';
 
 
         if (
@@ -3512,21 +3533,21 @@ if (
 
 
         return (
-            `ðŸ’° *PreÃ§o: ${price}*\n\n` +
+            `💰 *Preço: ${price}*\n\n` +
 
-            `ðŸŒ¿ ServiÃ§o: ${context.service_name}\n\n` +
+            `🌿 Serviço: ${context.service_name}\n\n` +
 
-            'Deseja solicitar este serviÃ§o?\n\n' +
+            'Deseja solicitar este serviço?\n\n' +
 
-            '1ï¸âƒ£ Sim\n' +
-            '2ï¸âƒ£ Voltar aos serviÃ§os'
+            '1️⃣ Sim\n' +
+            '2️⃣ Voltar aos serviços'
         );
     }
 
 
     /**
      * =====================================================
-     * SERVIÃ‡O SELECIONADO
+     * SERVIÇO SELECIONADO
      * =====================================================
      */
 
@@ -3552,14 +3573,14 @@ if (
 
 
             return (
-                `ðŸ“‹ *SolicitaÃ§Ã£o de ${context.service_name}*\n\n` +
+                `📋 *Solicitação de ${context.service_name}*\n\n` +
 
                 'Explique brevemente o que precisa.\n\n' +
 
                 'Exemplo:\n' +
 
-                'â€œPreciso cortar a relva do meu jardim ' +
-                'de aproximadamente 200 mÂ².â€'
+                '“Preciso cortar a relva do meu jardim ' +
+                'de aproximadamente 200 m².”'
             );
         }
 
@@ -3588,17 +3609,17 @@ if (
 
 
         return (
-            'ðŸ¤” Escolha uma opÃ§Ã£o:\n\n' +
+            '🤔 Escolha uma opção:\n\n' +
 
-            '1ï¸âƒ£ Sim\n' +
-            '2ï¸âƒ£ Voltar aos serviÃ§os'
+            '1️⃣ Sim\n' +
+            '2️⃣ Voltar aos serviços'
         );
     }
 
 
     /**
      * =====================================================
-     * SOLICITAÃ‡ÃƒO DE SERVIÃ‡O
+     * SOLICITAÇÃO DE SERVIÇO
      * =====================================================
      */
 
@@ -3630,12 +3651,12 @@ if (
         ) {
 
             console.error(
-                'âŒ NÃ£o foi possÃ­vel identificar o cliente.'
+                '❌ Não foi possível identificar o cliente.'
             );
 
 
             return (
-                'âŒ NÃ£o foi possÃ­vel identificar o seu cadastro.\n\n' +
+                '❌ Não foi possível identificar o seu cadastro.\n\n' +
                 'Por favor, tente novamente.'
             );
         }
@@ -3660,12 +3681,12 @@ if (
         ) {
 
             console.error(
-                'âŒ Falha ao registrar solicitaÃ§Ã£o.'
+                '❌ Falha ao registrar solicitação.'
             );
 
 
             return (
-                'âŒ NÃ£o foi possÃ­vel registrar a sua solicitaÃ§Ã£o.\n\n' +
+                '❌ Não foi possível registrar a sua solicitação.\n\n' +
                 'Por favor, tente novamente.'
             );
         }
@@ -3680,20 +3701,20 @@ if (
         const serviceName =
             context.service_name ||
             request.services?.name ||
-            'ServiÃ§o solicitado';
+            'Serviço solicitado';
 
 
         return (
-            'âœ… *SolicitaÃ§Ã£o registrada com sucesso!*\n\n' +
+            '✅ *Solicitação registrada com sucesso!*\n\n' +
 
-            `ðŸŒ¿ ServiÃ§o: ${serviceName}\n` +
+            `🌿 Serviço: ${serviceName}\n` +
 
-            `ðŸ“‹ Pedido: ${requestText}\n\n` +
+            `📋 Pedido: ${requestText}\n\n` +
 
-            `A ${company.name} recebeu a sua solicitaÃ§Ã£o e poderÃ¡ ` +
+            `A ${company.name} recebeu a sua solicitação e poderá ` +
             'entrar em contacto consigo para confirmar os detalhes.\n\n' +
 
-            'Obrigado! ðŸ™Œ'
+            'Obrigado! 🙌'
         );
     }
 
@@ -3719,8 +3740,8 @@ if (
         ) {
 
             return (
-                'ðŸ˜• Neste momento nÃ£o existem ' +
-                'produtos disponÃ­veis.'
+                '😕 Neste momento não existem ' +
+                'produtos disponíveis.'
             );
         }
 
@@ -3773,14 +3794,14 @@ if (
 
 
             return (
-                `ðŸ” *${product.name}*\n\n` +
+                `🍔 *${product.name}*\n\n` +
 
-                `ðŸ’° PreÃ§o: ${product.price} MT\n\n` +
+                `💰 Preço: ${product.price} MT\n\n` +
 
                 'Deseja fazer um pedido?\n\n' +
 
-                '1ï¸âƒ£ Sim, fazer pedido\n' +
-                '2ï¸âƒ£ Voltar ao menu'
+                '1️⃣ Sim, fazer pedido\n' +
+                '2️⃣ Voltar ao menu'
             );
         }
 
@@ -3825,21 +3846,21 @@ if (
 
 
             return (
-                `ðŸ” *${product.name}*\n\n` +
+                `🍔 *${product.name}*\n\n` +
 
-                `ðŸ’° PreÃ§o: ${product.price} MT\n\n` +
+                `💰 Preço: ${product.price} MT\n\n` +
 
                 'Deseja fazer um pedido?\n\n' +
 
-                '1ï¸âƒ£ Sim, fazer pedido\n' +
-                '2ï¸âƒ£ Voltar ao menu'
+                '1️⃣ Sim, fazer pedido\n' +
+                '2️⃣ Voltar ao menu'
             );
         }
 
 
         return (
-            'âŒ NÃ£o encontrei esse produto.\n\n' +
-            'Digite o nÃºmero do produto ou o nome do produto.'
+            '❌ Não encontrei esse produto.\n\n' +
+            'Digite o número do produto ou o nome do produto.'
         );
     }
 
@@ -3897,9 +3918,9 @@ if (
 
 
             return (
-                `ðŸ” *${product.product_name}*\n\n` +
+                `🍔 *${product.product_name}*\n\n` +
 
-                `ðŸ’° PreÃ§o: ${product.unit_price} MT\n\n` +
+                `💰 Preço: ${product.unit_price} MT\n\n` +
 
                 'Quantas unidades deseja?'
             );
@@ -3930,10 +3951,10 @@ if (
 
 
         return (
-            'ðŸ¤” Escolha uma opÃ§Ã£o:\n\n' +
+            '🤔 Escolha uma opção:\n\n' +
 
-            '1ï¸âƒ£ Sim, fazer pedido\n' +
-            '2ï¸âƒ£ Voltar ao menu'
+            '1️⃣ Sim, fazer pedido\n' +
+            '2️⃣ Voltar ao menu'
         );
     }
 
@@ -4012,8 +4033,8 @@ if (
         ) {
 
             return (
-                'âŒ NÃ£o encontrei esse produto.\n\n' +
-                'Digite o nome ou nÃºmero do produto.'
+                '❌ Não encontrei esse produto.\n\n' +
+                'Digite o nome ou número do produto.'
             );
         }
 
@@ -4054,9 +4075,9 @@ if (
 
 
         return (
-            `ðŸ” *${product.name}*\n\n` +
+            `🍔 *${product.name}*\n\n` +
 
-            `ðŸ’° PreÃ§o: ${product.price} MT\n\n` +
+            `💰 Preço: ${product.price} MT\n\n` +
 
             'Quantas unidades deseja?'
         );
@@ -4105,11 +4126,11 @@ if (
         ) {
 
             return (
-                'âŒ NÃ£o consegui identificar a quantidade.\n\n' +
+                '❌ Não consegui identificar a quantidade.\n\n' +
 
                 'Por favor, diga quantas unidades deseja.\n\n' +
 
-                'Exemplo: *2*, *dois* ou *quero trÃªs*.'
+                'Exemplo: *2*, *dois* ou *quero três*.'
             );
         }
 
@@ -4138,7 +4159,7 @@ if (
 
 
             return (
-                'ðŸ¤” NÃ£o consegui identificar o produto.\n\n' +
+                '🤔 Não consegui identificar o produto.\n\n' +
                 'Qual produto deseja adicionar?'
             );
         }
@@ -4194,17 +4215,17 @@ if (
 
 
         return (
-            `âœ… *${quantity}x ${cartProduct.product_name}* ` +
+            `✅ *${quantity}x ${cartProduct.product_name}* ` +
             'adicionado ao pedido.\n\n' +
 
             `${formatCart(cart)}\n\n` +
 
             'O que deseja fazer?\n\n' +
 
-            '1ï¸âƒ£ Adicionar outro produto\n' +
-            '2ï¸âƒ£ Finalizar pedido\n' +
-            '3ï¸âƒ£ Alterar carrinho\n' +
-            '4ï¸âƒ£ Cancelar pedido'
+            '1️⃣ Adicionar outro produto\n' +
+            '2️⃣ Finalizar pedido\n' +
+            '3️⃣ Alterar carrinho\n' +
+            '4️⃣ Cancelar pedido'
         );
     }
 
@@ -4216,7 +4237,7 @@ if (
      */
 
     console.log(
-        'ðŸ§ª DEBUG CARRINHO:',
+        '🧪 DEBUG CARRINHO:',
         {
             rawMessage,
             state,
@@ -4240,11 +4261,11 @@ if (
 
                 /**
          * =================================================
-         * AÇÃO COMPOSTA DO CARRINHO
+         * A��O COMPOSTA DO CARRINHO
          *
          * Exemplos:
          * "remove o segundo e adiciona Chicken Burger"
-         * "tira o último e coloca Double Cheese"
+         * "tira o �ltimo e coloca Double Cheese"
          * "remove esse e adiciona aquele produto"
          * =================================================
          */
@@ -4262,7 +4283,7 @@ if (
             ) {
 
                 return (
-                    '🛒 O carrinho está vazio.\n\n' +
+                    '?? O carrinho est� vazio.\n\n' +
                     'Adicione um produto primeiro.'
                 );
             }
@@ -4289,7 +4310,7 @@ if (
                     .toLowerCase()
                     .trim()
                     .match(
-                        /^(?:o\s+|a\s+)?(primeiro|segundo|terceiro|quarto|quinto|sexto|sétimo|setimo|oitavo|nono|décimo|decimo|último|ultimo)$/i
+                        /^(?:o\s+|a\s+)?(primeiro|segundo|terceiro|quarto|quinto|sexto|s�timo|setimo|oitavo|nono|d�cimo|decimo|�ltimo|ultimo)$/i
                     );
 
 
@@ -4310,17 +4331,17 @@ if (
                     quarto: 4,
                     quinto: 5,
                     sexto: 6,
-                    'sétimo': 7,
+                    's�timo': 7,
                     setimo: 7,
                     oitavo: 8,
                     nono: 9,
-                    'décimo': 10,
+                    'd�cimo': 10,
                     decimo: 10
                 };
 
 
                 if (
-                    position === 'último' ||
+                    position === '�ltimo' ||
                     position === 'ultimo'
                 ) {
 
@@ -4345,7 +4366,7 @@ if (
 
             /**
              * -------------------------------------------------
-             * 2. REFERÊNCIA CONTEXTUAL
+             * 2. REFER�NCIA CONTEXTUAL
              *
              * "esse"
              * "essa"
@@ -4420,7 +4441,7 @@ if (
             ) {
 
                 return (
-                    `❌ Não encontrei *${removeTarget}* ` +
+                    `? N�o encontrei *${removeTarget}* ` +
                     'no seu carrinho.\n\n' +
                     `${formatCart(cart)}`
                 );
@@ -4446,7 +4467,7 @@ if (
 
             /**
              * Se "adiciona esse/aquele produto"
-             * estiver usando referência contextual,
+             * estiver usando refer�ncia contextual,
              * tentamos resolver pelo contexto.
              */
 
@@ -4478,8 +4499,8 @@ if (
              * -------------------------------------------------
              * 6. VALIDAR PRODUTO A ADICIONAR
              *
-             * Ainda não alteramos o carrinho.
-             * Assim evitamos uma operação parcial.
+             * Ainda n�o alteramos o carrinho.
+             * Assim evitamos uma opera��o parcial.
              * -------------------------------------------------
              */
 
@@ -4488,7 +4509,7 @@ if (
             ) {
 
                 return (
-                    `❌ Não encontrei o produto ` +
+                    `? N�o encontrei o produto ` +
                     `*${addTarget}*` +
                     ' para adicionar.\n\n' +
                     `${formatCart(cart)}`
@@ -4516,7 +4537,7 @@ if (
              * Se o cliente informou quantidade,
              * usamos essa quantidade.
              *
-             * Caso contrário:
+             * Caso contr�rio:
              * 1 unidade.
              * -------------------------------------------------
              */
@@ -4608,7 +4629,7 @@ console.log(
              * -------------------------------------------------
              * 11. SALVAR ESTADO
              *
-             * companyId permanece obrigatório.
+             * companyId permanece obrigat�rio.
              * -------------------------------------------------
              */
 
@@ -4631,14 +4652,14 @@ console.log(
              */
 
             return (
-                `✅ *${removedProduct.product_name}* ` +
+                `? *${removedProduct.product_name}* ` +
                 'foi removido e ' +
                 `*${addQuantity}x ${addProduct.name}* ` +
                 'foi adicionado ao pedido.\n\n' +
 
                 `${formatCart(finalCart)}\n\n` +
 
-                `💵 Total: *${total} MT*\n\n` +
+                `?? Total: *${total} MT*\n\n` +
 
                 'Deseja adicionar mais alguma coisa ou finalizar o pedido?'
             );
@@ -4647,7 +4668,7 @@ console.log(
 
         /**
  * =================================================
- * ADICIONAR MAIS DE UM PRODUTO POR POSIÇÃO
+ * ADICIONAR MAIS DE UM PRODUTO POR POSI��O
  * =================================================
  */
 
@@ -4732,9 +4753,9 @@ if (
             );
 
             return (
-                `✅ Adicionei mais *${intelligenceQuantity}x ${product.name}*.\\n\\n` +
+                `? Adicionei mais *${intelligenceQuantity}x ${product.name}*.\\n\\n` +
                 `${formatCart(updatedCart)}\\n\\n` +
-                `💵 Total: *${total} MT*\\n\\n` +
+                `?? Total: *${total} MT*\\n\\n` +
                 'Deseja adicionar mais alguma coisa ou finalizar o pedido?'
             );
         }
@@ -4746,7 +4767,7 @@ if (
 
         /**
          * =================================================
-         * ADICIONAR MAIS DO ÃšLTIMO PRODUTO
+         * ADICIONAR MAIS DO ÚLTIMO PRODUTO
          * =================================================
          */
 
@@ -4803,16 +4824,16 @@ if (
 
 
             return (
-                `âœ… Adicionei mais *${quantity}x ${lastProduct.product_name}*.\n\n` +
+                `✅ Adicionei mais *${quantity}x ${lastProduct.product_name}*.\n\n` +
 
                 `${formatCart(updatedCart)}\n\n` +
 
                 'O que deseja fazer?\n\n' +
 
-                '1ï¸âƒ£ Adicionar outro produto\n' +
-                '2ï¸âƒ£ Finalizar pedido\n' +
-                '3ï¸âƒ£ Alterar carrinho\n' +
-                '4ï¸âƒ£ Cancelar pedido'
+                '1️⃣ Adicionar outro produto\n' +
+                '2️⃣ Finalizar pedido\n' +
+                '3️⃣ Alterar carrinho\n' +
+                '4️⃣ Cancelar pedido'
             );
         }
 
@@ -4848,7 +4869,7 @@ if (
 
 
             return (
-                `ðŸ” *${lastProduct.product_name}*\n\n` +
+                `🍔 *${lastProduct.product_name}*\n\n` +
 
                 'Quantas unidades deseja adicionar?'
             );
@@ -4905,16 +4926,16 @@ if (
 
 
             return (
-                `âœ… Adicionei mais *1x ${lastProduct.product_name}*.\n\n` +
+                `✅ Adicionei mais *1x ${lastProduct.product_name}*.\n\n` +
 
                 `${formatCart(updatedCart)}\n\n` +
 
                 'O que deseja fazer?\n\n' +
 
-                '1ï¸âƒ£ Adicionar outro produto\n' +
-                '2ï¸âƒ£ Finalizar pedido\n' +
-                '3ï¸âƒ£ Alterar carrinho\n' +
-                '4ï¸âƒ£ Cancelar pedido'
+                '1️⃣ Adicionar outro produto\n' +
+                '2️⃣ Finalizar pedido\n' +
+                '3️⃣ Alterar carrinho\n' +
+                '4️⃣ Cancelar pedido'
             );
         }
 
@@ -4950,7 +4971,7 @@ const hasChangeQuantityAction =
             return (
                 `${formatCart(cart)}\n\n` +
 
-                `ðŸ’µ O total atual Ã© *${total} MT*.\n\n` +
+                `💵 O total atual é *${total} MT*.\n\n` +
 
                 'Deseja adicionar mais alguma coisa ou finalizar o pedido?'
             );
@@ -5027,7 +5048,7 @@ const hasChangeQuantityAction =
 ) {
 
     return (
-        `ℹ️ *${resolvedProduct.name}* não está no seu pedido.\n\n`
+        `?? *${resolvedProduct.name}* n�o est� no seu pedido.\n\n`
         
     );
 }
@@ -5081,30 +5102,30 @@ const hasChangeQuantityAction =
                 ) {
 
                     return (
-                        `ðŸ—‘ï¸ *${removed.product_name}* ` +
+                        `🗑️ *${removed.product_name}* ` +
                         'foi removido do pedido.\n\n' +
-                        'O carrinho estÃ¡ vazio.\n\n' +
+                        'O carrinho está vazio.\n\n' +
                         'Deseja adicionar algum produto?'
                     );
                 }
 
 
                 return (
-                    `ðŸ—‘ï¸ *${removed.product_name}* ` +
+                    `🗑️ *${removed.product_name}* ` +
                     'foi removido do pedido.\n\n' +
                     `${formatCart(cart)}\n\n` +
-                    `ðŸ’µ Total: *${total} MT*\n\n` +
+                    `💵 Total: *${total} MT*\n\n` +
                     'O que deseja fazer?\n\n' +
-                    '1ï¸âƒ£ Adicionar outro produto\n' +
-                    '2ï¸âƒ£ Finalizar pedido\n' +
-                    '3ï¸âƒ£ Alterar carrinho\n' +
-                    '4ï¸âƒ£ Cancelar pedido'
+                    '1️⃣ Adicionar outro produto\n' +
+                    '2️⃣ Finalizar pedido\n' +
+                    '3️⃣ Alterar carrinho\n' +
+                    '4️⃣ Cancelar pedido'
                 );
             }
 
 
             return (
-                'ðŸ¤” NÃo consegui identificar qual produto deseja remover.\n\n' +
+                '🤔 N�o consegui identificar qual produto deseja remover.\n\n' +
                 `${formatCart(cart)}`
             );
         }
@@ -5121,13 +5142,13 @@ const hasChangeQuantityAction =
 
 
 /*
- * ALTERAR QUANTIDADE POR POSIÇÃO
+ * ALTERAR QUANTIDADE POR POSI��O
  *
  * Exemplo:
  * "quero o segundo com 3"
  *
- * Usa diretamente a posição existente no carrinho.
- * Não depende de resolvedProductCandidate.
+ * Usa diretamente a posi��o existente no carrinho.
+ * N�o depende de resolvedProductCandidate.
  */
 
 
@@ -5143,7 +5164,7 @@ const quantityProductCandidate =
     null;
 
 
-      console.log('\n🛒 DEBUG CHANGE QUANTITY');
+      console.log('\n?? DEBUG CHANGE QUANTITY');
 console.log({
     state,
     cart,
@@ -5179,7 +5200,7 @@ if (
 
 
 /*
- * POSIÇÃO NO CARRINHO
+ * POSI��O NO CARRINHO
  */
 if (
     entities.productPosition !== null &&
@@ -5204,7 +5225,7 @@ if (
 
 
 /*
- * REFERÊNCIA CONTEXTUAL
+ * REFER�NCIA CONTEXTUAL
  */
 if (
     itemIndex < 0 &&
@@ -5220,7 +5241,7 @@ if (
 
 
 /*
- * PRODUTO IDENTIFICADO NA PRÓPRIA MENSAGEM
+ * PRODUTO IDENTIFICADO NA PR�PRIA MENSAGEM
  */
 if (
     itemIndex < 0 &&
@@ -5245,7 +5266,7 @@ if (
 
 
 /*
- * ÚLTIMO PRODUTO
+ * �LTIMO PRODUTO
  */
 if (
     itemIndex < 0 &&
@@ -5373,12 +5394,12 @@ if (
 
 
                     return (
-                        `âœï¸ Atualizei *${product.name}* ` +
+                        `✏️ Atualizei *${product.name}* ` +
                         `para *${intelligenceQuantity} unidades*.\n\n` +
 
                         `${formatCart(cart)}\n\n` +
 
-                        `ðŸ’µ Total: *${total} MT*\n\n` +
+                        `💵 Total: *${total} MT*\n\n` +
 
                         'Deseja adicionar mais alguma coisa ou finalizar o pedido?'
                     );
@@ -5389,7 +5410,7 @@ if (
 
         /**
          * =================================================
-         * SELECIONAR ITEM PARA SUBSTITUIÃ‡ÃƒO
+         * SELECIONAR ITEM PARA SUBSTITUIÇÃO
          * =================================================
          */
 
@@ -5404,12 +5425,12 @@ if (
 
 
 /*
- * 1. POSIÇÃO EXPLÍCITA
+ * 1. POSI��O EXPL�CITA
  *
  * Exemplos:
  * "segundo"
  * "terceiro"
- * "último"
+ * "�ltimo"
  */
 if (
     entities.productPosition !== null &&
@@ -5434,7 +5455,7 @@ if (
 
 
 /*
- * 2. REFERÊNCIA CONTEXTUAL
+ * 2. REFER�NCIA CONTEXTUAL
  *
  * Exemplos:
  * "esse"
@@ -5456,10 +5477,10 @@ if (
 
 
 /*
- * 3. REFERÊNCIA "LAST"
+ * 3. REFER�NCIA "LAST"
  *
- * Segurança adicional para:
- * "o último"
+ * Seguran�a adicional para:
+ * "o �ltimo"
  */
 if (
     itemIndex < 0 &&
@@ -5505,7 +5526,7 @@ if (
 
 
                 return (
-                    `ðŸ”„ O produto selecionado Ã© *${selectedProduct.product_name}*.\n\n` +
+                    `🔄 O produto selecionado é *${selectedProduct.product_name}*.\n\n` +
 
                     'Qual produto deseja colocar no lugar?'
                 );
@@ -5513,7 +5534,7 @@ if (
 
 
             return (
-                'ðŸ¤” NÃ£o encontrei esse produto no seu carrinho.\n\n' +
+                '🤔 Não encontrei esse produto no seu carrinho.\n\n' +
                 `${formatCart(cart)}`
             );
         }
@@ -5521,7 +5542,7 @@ if (
 
         /**
          * =================================================
-         * OPÃ‡Ã•ES DO CARRINHO
+         * OPÇÕES DO CARRINHO
          * =================================================
          */
 
@@ -5544,7 +5565,7 @@ if (
 
 
             return (
-                'âž• *Adicionar outro produto*\n\n' +
+                '➕ *Adicionar outro produto*\n\n' +
                 'Qual produto deseja adicionar?'
             );
         }
@@ -5569,7 +5590,7 @@ if (
                 cart.length === 0
             ) {
 
-                return 'ðŸ›’ O seu carrinho estÃ¡ vazio.';
+                return '🛒 O seu carrinho está vazio.';
             }
 
 
@@ -5597,8 +5618,8 @@ if (
 
                 'Deseja confirmar o pedido?\n\n' +
 
-                '1ï¸âƒ£ Confirmar pedido\n' +
-                '2ï¸âƒ£ Cancelar pedido'
+                '1️⃣ Confirmar pedido\n' +
+                '2️⃣ Cancelar pedido'
             );
         }
 
@@ -5614,7 +5635,7 @@ if (
                 cart.length === 0
             ) {
 
-                return 'ðŸ›’ O seu carrinho estÃ¡ vazio.';
+                return '🛒 O seu carrinho está vazio.';
             }
 
 
@@ -5649,8 +5670,8 @@ if (
 
 
             return (
-                'âŒ *Pedido cancelado.*\n\n' +
-                'Digite *OlÃ¡* para ver as opÃ§Ãµes disponÃ­veis.'
+                '❌ *Pedido cancelado.*\n\n' +
+                'Digite *Olá* para ver as opções disponíveis.'
             );
         }
 
@@ -5658,12 +5679,12 @@ if (
         return (
             `${formatCart(cart)}\n\n` +
 
-            'ðŸ¤” Escolha uma opÃ§Ã£o:\n\n' +
+            '🤔 Escolha uma opção:\n\n' +
 
-            '1ï¸âƒ£ Adicionar outro produto\n' +
-            '2ï¸âƒ£ Finalizar pedido\n' +
-            '3ï¸âƒ£ Alterar carrinho\n' +
-            '4ï¸âƒ£ Cancelar pedido'
+            '1️⃣ Adicionar outro produto\n' +
+            '2️⃣ Finalizar pedido\n' +
+            '3️⃣ Alterar carrinho\n' +
+            '4️⃣ Cancelar pedido'
         );
     }
 
@@ -5798,28 +5819,28 @@ if (
             ) {
 
                 return (
-                    `ðŸ—‘ï¸ *${removed.product_name}* ` +
+                    `🗑️ *${removed.product_name}* ` +
                     'foi removido do pedido.\n\n' +
-                    'O carrinho estÃ¡ vazio.\n\n' +
+                    'O carrinho está vazio.\n\n' +
                     'Deseja adicionar algum produto?'
                 );
             }
 
 
             return (
-                `ðŸ—‘ï¸ *${removed.product_name}* ` +
+                `🗑️ *${removed.product_name}* ` +
                 'foi removido do pedido.\n\n' +
 
                 `${formatCart(updatedCart)}\n\n` +
 
-                `ðŸ’µ Total: *${total} MT*\n\n` +
+                `💵 Total: *${total} MT*\n\n` +
 
                 'O que deseja fazer?\n\n' +
 
-                '1ï¸âƒ£ Adicionar outro produto\n' +
-                '2ï¸âƒ£ Finalizar pedido\n' +
-                '3ï¸âƒ£ Alterar carrinho\n' +
-                '4ï¸âƒ£ Cancelar pedido'
+                '1️⃣ Adicionar outro produto\n' +
+                '2️⃣ Finalizar pedido\n' +
+                '3️⃣ Alterar carrinho\n' +
+                '4️⃣ Cancelar pedido'
             );
         }
     }
@@ -5827,7 +5848,7 @@ if (
 
     /**
  * =====================================================
- * SUBSTITUIÇÃO DIRETA NO CARRINHO
+ * SUBSTITUI��O DIRETA NO CARRINHO
  * =====================================================
  *
  * Exemplos:
@@ -5836,7 +5857,7 @@ if (
  * "substitui o terceiro por Double Cheese"
  * "troca esse por Chicken Burger"
  * "troca aquele por Double Cheese"
- * "troca o último por Classic Burger"
+ * "troca o �ltimo por Classic Burger"
  */
 
 if (
@@ -5862,12 +5883,12 @@ if (
 
 
     /*
-     * 1. POSIÇÃO EXPLÍCITA
+     * 1. POSI��O EXPL�CITA
      *
      * Exemplos:
      * "segundo"
      * "terceiro"
-     * "último"
+     * "�ltimo"
      */
     if (
         entities.productPosition !== null &&
@@ -5892,7 +5913,7 @@ if (
 
 
     /*
-     * 2. REFERÊNCIA CONTEXTUAL
+     * 2. REFER�NCIA CONTEXTUAL
      *
      * Exemplos:
      * "esse"
@@ -5914,7 +5935,7 @@ if (
 
 
     /*
-     * 3. REFERÊNCIA "LAST"
+     * 3. REFER�NCIA "LAST"
      */
     if (
         itemIndex < 0 &&
@@ -5963,8 +5984,8 @@ if (
  * Se o cliente informou uma nova quantidade,
  * usamos essa quantidade.
  *
- * Caso contrário, preservamos a quantidade
- * que já estava no carrinho.
+ * Caso contr�rio, preservamos a quantidade
+ * que j� estava no carrinho.
  */
 const quantity =
     intelligenceQuantity &&
@@ -6001,7 +6022,7 @@ const quantity =
 
 
             /*
-             * 8. SUBSTITUIR NO MESMO ÍNDICE
+             * 8. SUBSTITUIR NO MESMO �NDICE
              */
             cart[itemIndex] =
                 replacement;
@@ -6064,12 +6085,12 @@ const quantity =
              * 12. RESPOSTA
              */
             return (
-                `✅ *${oldProduct.product_name}* foi substituído por ` +
+                `? *${oldProduct.product_name}* foi substitu�do por ` +
                 `*${replacementProduct.name}* (${quantity} un.).\n\n`+
 
                 `${formatCart(cart)}\n\n` +
 
-                `💵 Total: *${total} MT*\n\n` +
+                `?? Total: *${total} MT*\n\n` +
 
                 'Deseja adicionar mais alguma coisa ou finalizar o pedido?'
             );
@@ -6127,10 +6148,10 @@ const quantity =
 
                 'O que deseja fazer?\n\n' +
 
-                '1ï¸âƒ£ Adicionar outro produto\n' +
-                '2ï¸âƒ£ Finalizar pedido\n' +
-                '3ï¸âƒ£ Alterar carrinho\n' +
-                '4ï¸âƒ£ Cancelar pedido'
+                '1️⃣ Adicionar outro produto\n' +
+                '2️⃣ Finalizar pedido\n' +
+                '3️⃣ Alterar carrinho\n' +
+                '4️⃣ Cancelar pedido'
             );
         }
 
@@ -6178,11 +6199,11 @@ const quantity =
 
 
         return (
-            `âœï¸ *${item.product_name}*\n\n` +
+            `✏️ *${item.product_name}*\n\n` +
 
             `Quantidade atual: ${item.quantity}\n` +
 
-            `PreÃ§o unitÃ¡rio: ${item.unit_price} MT\n\n` +
+            `Preço unitário: ${item.unit_price} MT\n\n` +
 
             'Digite a nova quantidade.\n\n' +
 
@@ -6195,7 +6216,7 @@ const quantity =
 
     /**
      * =====================================================
-     * SUBSTITUIÃ‡ÃƒO CONTEXTUAL DE PRODUTO
+     * SUBSTITUIÇÃO CONTEXTUAL DE PRODUTO
      * =====================================================
      */
 
@@ -6240,7 +6261,7 @@ const quantity =
 
 
             return (
-                '🤔 Não consegui identificar o item que deseja substituir.'
+                '?? N�o consegui identificar o item que deseja substituir.'
             );
         }
 
@@ -6311,7 +6332,7 @@ const quantity =
         ) {
 
             return (
-                `ðŸ¤” NÃ£o encontrei *${texto}* no nosso menu.\n\n` +
+                `🤔 Não encontrei *${texto}* no nosso menu.\n\n` +
                 `Qual produto deseja colocar no lugar?`
             );
         }
@@ -6395,12 +6416,12 @@ const quantity =
 
 
         return (
-            `âœ… *${oldProduct.product_name}* foi substituÃ­do por ` +
+            `✅ *${oldProduct.product_name}* foi substituído por ` +
             `*${replacementProduct.name}*.\n\n` +
 
             `${formatCart(cart)}\n\n` +
 
-            `ðŸ’µ Total: *${total} MT*\n\n` +
+            `💵 Total: *${total} MT*\n\n` +
 
             `Deseja adicionar mais alguma coisa ou finalizar o pedido?`
         );
@@ -6409,7 +6430,7 @@ const quantity =
 
     /**
      * =====================================================
-     * INTENÃ‡ÃƒO + REFERÃŠNCIA CONTEXTUAL
+     * INTENÇÃO + REFERÊNCIA CONTEXTUAL
      * =====================================================
      */
 
@@ -6423,12 +6444,12 @@ const quantity =
 
 
         /**
-         * PREÃ‡O
+         * PREÇO
          */
 
         if (
             intent === 'price' ||
-            /quanto custa|qual o preco|qual o preÃ§o|quanto e|quanto Ã©/i
+            /quanto custa|qual o preco|qual o preço|quanto e|quanto é/i
                 .test(texto)
         ) {
 
@@ -6467,8 +6488,8 @@ const quantity =
 
 
                 return (
-                    `ðŸ” *${product.name}*\n\n` +
-                    `ðŸ’° PreÃ§o: *${product.price} MT*`
+                    `🍔 *${product.name}*\n\n` +
+                    `💰 Preço: *${product.price} MT*`
                 );
             }
         }
@@ -6518,8 +6539,8 @@ const quantity =
 
 
                 return (
-                    `âœ… Sim, temos *${product.name}*.\n\n` +
-                    `ðŸ’° PreÃ§o: *${product.price} MT*\n\n` +
+                    `✅ Sim, temos *${product.name}*.\n\n` +
+                    `💰 Preço: *${product.price} MT*\n\n` +
                     `Deseja adicionar ao pedido?`
                 );
             }
@@ -6635,9 +6656,9 @@ const quantity =
 
 
                     return (
-                        `âœ… Adicionei *${contextualQuantity}x ${product.name}* ao seu pedido.\n\n` +
+                        `✅ Adicionei *${contextualQuantity}x ${product.name}* ao seu pedido.\n\n` +
                         `${formatCart(cart)}\n\n` +
-                        `ðŸ’µ Total: *${total} MT*\n\n` +
+                        `💵 Total: *${total} MT*\n\n` +
                         `Deseja adicionar mais alguma coisa ou finalizar o pedido?`
                     );
                 }
@@ -6645,7 +6666,7 @@ const quantity =
 
                 /**
                  * Sem quantidade:
-                 * NÃƒO assumir 1.
+                 * NÃO assumir 1.
                  */
 
                 const newContext =
@@ -6676,8 +6697,8 @@ const quantity =
 
 
                 return (
-                    `ðŸ” *${product.name}*\n\n` +
-                    `ðŸ’° PreÃ§o: *${product.price} MT*\n\n` +
+                    `🍔 *${product.name}*\n\n` +
+                    `💰 Preço: *${product.price} MT*\n\n` +
                     `Quantas unidades deseja?`
                 );
             }
@@ -6700,9 +6721,9 @@ const quantity =
 
 
             /**
-             * CORREÃ‡ÃƒO:
+             * CORREÇÃO:
              *
-             * contextualProduct Ã© um objeto.
+             * contextualProduct é um objeto.
              *
              * getCartProductIndex() espera
              * o product_id.
@@ -6763,16 +6784,16 @@ const quantity =
                 ) {
 
                     return (
-                        `ðŸ—‘ï¸ Removi *${removedProduct.product_name}* do pedido.\n\n` +
-                        `O seu carrinho estÃ¡ vazio.`
+                        `🗑️ Removi *${removedProduct.product_name}* do pedido.\n\n` +
+                        `O seu carrinho está vazio.`
                     );
                 }
 
 
                 return (
-                    `ðŸ—‘ï¸ Removi *${removedProduct.product_name}* do pedido.\n\n` +
+                    `🗑️ Removi *${removedProduct.product_name}* do pedido.\n\n` +
                     `${formatCart(cart)}\n\n` +
-                    `ðŸ’µ Total: *${total} MT*`
+                    `💵 Total: *${total} MT*`
                 );
             }
         }
@@ -6849,8 +6870,8 @@ const quantity =
         ) {
 
             return (
-                'âŒ Quantidade invÃ¡lida.\n\n' +
-                'Digite um nÃºmero igual ou maior que zero.'
+                '❌ Quantidade inválida.\n\n' +
+                'Digite um número igual ou maior que zero.'
             );
         }
 
@@ -6900,9 +6921,9 @@ const quantity =
 
 
             return (
-                `ðŸ—‘ï¸ *${productName}* foi removido.\n\n` +
-                'ðŸ›’ O carrinho estÃ¡ vazio.\n\n' +
-                'Digite *OlÃ¡* para comeÃ§ar novamente.'
+                `🗑️ *${productName}* foi removido.\n\n` +
+                '🛒 O carrinho está vazio.\n\n' +
+                'Digite *Olá* para começar novamente.'
             );
         }
 
@@ -6942,31 +6963,31 @@ const quantity =
         ) {
 
             return (
-                `ðŸ—‘ï¸ *${productName}* foi removido do pedido.\n\n` +
+                `🗑️ *${productName}* foi removido do pedido.\n\n` +
 
                 `${formatCart(cart)}\n\n` +
 
                 'O que deseja fazer?\n\n' +
 
-                '1ï¸âƒ£ Adicionar outro produto\n' +
-                '2ï¸âƒ£ Finalizar pedido\n' +
-                '3ï¸âƒ£ Alterar carrinho\n' +
-                '4ï¸âƒ£ Cancelar pedido'
+                '1️⃣ Adicionar outro produto\n' +
+                '2️⃣ Finalizar pedido\n' +
+                '3️⃣ Alterar carrinho\n' +
+                '4️⃣ Cancelar pedido'
             );
         }
 
 
         return (
-            `âœ… Quantidade de *${productName}* atualizada.\n\n` +
+            `✅ Quantidade de *${productName}* atualizada.\n\n` +
 
             `${formatCart(cart)}\n\n` +
 
             'O que deseja fazer?\n\n' +
 
-            '1ï¸âƒ£ Adicionar outro produto\n' +
-            '2ï¸âƒ£ Finalizar pedido\n' +
-            '3ï¸âƒ£ Alterar carrinho\n' +
-            '4ï¸âƒ£ Cancelar pedido'
+            '1️⃣ Adicionar outro produto\n' +
+            '2️⃣ Finalizar pedido\n' +
+            '3️⃣ Alterar carrinho\n' +
+            '4️⃣ Cancelar pedido'
         );
     }
 
@@ -6996,8 +7017,8 @@ const quantity =
             ) {
 
                 return (
-                    'âŒ O carrinho estÃ¡ vazio.\n\n' +
-                    'NÃ£o foi possÃ­vel finalizar o pedido.'
+                    '❌ O carrinho está vazio.\n\n' +
+                    'Não foi possível finalizar o pedido.'
                 );
             }
 
@@ -7015,7 +7036,7 @@ const quantity =
             ) {
 
                 return (
-                    'âŒ NÃ£o foi possÃ­vel criar o pedido.\n\n' +
+                    '❌ Não foi possível criar o pedido.\n\n' +
                     'Por favor, tente novamente.'
                 );
             }
@@ -7039,13 +7060,13 @@ const quantity =
                 ) {
 
                     console.error(
-                        'âŒ Erro ao adicionar item ao pedido:',
+                        '❌ Erro ao adicionar item ao pedido:',
                         item
                     );
 
 
                     return (
-                        'âŒ O pedido foi criado, mas ocorreu ' +
+                        '❌ O pedido foi criado, mas ocorreu ' +
                         'um erro ao adicionar um dos produtos.\n\n' +
                         'Por favor, contacte um atendente.'
                     );
@@ -7065,7 +7086,7 @@ const quantity =
             ) {
 
                 return (
-                    'âŒ NÃ£o foi possÃ­vel calcular ' +
+                    '❌ Não foi possível calcular ' +
                     'o total do pedido.'
                 );
             }
@@ -7089,19 +7110,19 @@ const quantity =
 
 
                     resumo +=
-                        `ðŸ” ${item.quantity}x ${item.product_name} â€” ${subtotal} MT\n`;
+                        `🍔 ${item.quantity}x ${item.product_name} — ${subtotal} MT\n`;
                 }
             );
 
 
             return (
-                'âœ… *Pedido confirmado com sucesso!*\n\n' +
+                '✅ *Pedido confirmado com sucesso!*\n\n' +
 
                 `${resumo}\n` +
 
-                `ðŸ’µ *Total: ${updatedOrder.total} MT*\n\n` +
+                `💵 *Total: ${updatedOrder.total} MT*\n\n` +
 
-                'Obrigado pelo seu pedido! ðŸ™Œ\n\n' +
+                'Obrigado pelo seu pedido! 🙌\n\n' +
 
                 getMenuOptions(
                     company,
@@ -7124,24 +7145,24 @@ const quantity =
 
 
             return (
-                'âŒ *Pedido cancelado.*\n\n' +
-                'Digite *OlÃ¡* para ver as opÃ§Ãµes disponÃ­veis.'
+                '❌ *Pedido cancelado.*\n\n' +
+                'Digite *Olá* para ver as opções disponíveis.'
             );
         }
 
 
         return (
-            'ðŸ¤” Por favor, escolha uma opÃ§Ã£o:\n\n' +
+            '🤔 Por favor, escolha uma opção:\n\n' +
 
-            '1ï¸âƒ£ Confirmar pedido\n' +
-            '2ï¸âƒ£ Cancelar pedido'
+            '1️⃣ Confirmar pedido\n' +
+            '2️⃣ Cancelar pedido'
         );
     }
 
 
     /**
      * =====================================================
-     * SERVIÃ‡OS
+     * SERVIÇOS
      * =====================================================
      */
 
@@ -7154,7 +7175,7 @@ const quantity =
         ) {
 
             return (
-                'â„¹ï¸ Esta empresa trabalha principalmente com produtos.'
+                'ℹ️ Esta empresa trabalha principalmente com produtos.'
             );
         }
 
@@ -7164,7 +7185,7 @@ const quantity =
         ) {
 
             return (
-                'â„¹ï¸ Os serviÃ§os nÃ£o estÃ£o disponÃ­veis neste momento.'
+                'ℹ️ Os serviços não estão disponíveis neste momento.'
             );
         }
 
@@ -7188,7 +7209,7 @@ const quantity =
 
     /**
      * =====================================================
-     * SOLICITAR SERVIÃ‡O / ORÃ‡AMENTO
+     * SOLICITAR SERVIÇO / ORÇAMENTO
      * =====================================================
      */
 
@@ -7228,7 +7249,7 @@ const quantity =
         ) {
 
             return (
-                'â„¹ï¸ O menu nÃ£o estÃ¡ disponÃ­vel neste momento.'
+                'ℹ️ O menu não está disponível neste momento.'
             );
         }
 
@@ -7265,8 +7286,8 @@ const quantity =
         ) {
 
             return (
-                'ðŸ˜• Neste momento nÃ£o existem ' +
-                'produtos disponÃ­veis.'
+                '😕 Neste momento não existem ' +
+                'produtos disponíveis.'
             );
         }
 
@@ -7303,7 +7324,7 @@ const quantity =
         ) {
 
             return (
-                'â„¹ï¸ Os pedidos nÃ£o estÃ£o disponÃ­veis neste momento.'
+                'ℹ️ Os pedidos não estão disponíveis neste momento.'
             );
         }
 
@@ -7313,9 +7334,9 @@ const quantity =
         ) {
 
             return (
-                'ðŸŒ¿ Este negÃ³cio trabalha com serviÃ§os.\n\n' +
-                'Digite *1* para ver os serviÃ§os ou *2* ' +
-                'para solicitar um serviÃ§o/orÃ§amento.'
+                '🌿 Este negócio trabalha com serviços.\n\n' +
+                'Digite *1* para ver os serviços ou *2* ' +
+                'para solicitar um serviço/orçamento.'
             );
         }
 
@@ -7333,7 +7354,7 @@ const quantity =
 
 
         return (
-            'ðŸ›’ *Vamos fazer o seu pedido!*\n\n' +
+            '🛒 *Vamos fazer o seu pedido!*\n\n' +
 
             'Qual produto deseja?'
         );
@@ -7342,7 +7363,7 @@ const quantity =
 
     /**
      * =====================================================
-     * LOCALIZAÃ‡ÃƒO
+     * LOCALIZAÇÃO
      * =====================================================
      */
 
@@ -7351,11 +7372,11 @@ const quantity =
     ) {
 
         return (
-            `ðŸ“ *${company.name}*\n\n` +
+            `📍 *${company.name}*\n\n` +
 
             (
                 company.location ||
-                'LocalizaÃ§Ã£o nÃ£o configurada.'
+                'Localização não configurada.'
             )
         );
     }
@@ -7363,7 +7384,7 @@ const quantity =
 
     /**
      * =====================================================
-     * HORÃRIO
+     * HORÁRIO
      * =====================================================
      */
 
@@ -7386,7 +7407,7 @@ const quantity =
 
 
         return (
-            `ðŸ•’ *HorÃ¡rio de funcionamento ${company.name}*\n\n` +
+            `🕒 *Horário de funcionamento ${company.name}*\n\n` +
 
             formattedHours
         );
@@ -7395,7 +7416,7 @@ const quantity =
 
     /**
      * =====================================================
-     * PREÃ‡OS
+     * PREÇOS
      * =====================================================
      */
 
@@ -7412,7 +7433,7 @@ const quantity =
             ) {
 
                 return (
-                    'â„¹ï¸ Os serviÃ§os nÃ£o estÃ£o disponÃ­veis neste momento.'
+                    'ℹ️ Os serviços não estão disponíveis neste momento.'
                 );
             }
 
@@ -7439,7 +7460,7 @@ const quantity =
         ) {
 
             return (
-                'â„¹ï¸ O menu nÃ£o estÃ¡ disponÃ­vel neste momento.'
+                'ℹ️ O menu não está disponível neste momento.'
             );
         }
 
@@ -7476,14 +7497,14 @@ const quantity =
         ) {
 
             return (
-                'â„¹ï¸ O atendimento humano nÃ£o estÃ¡ ' +
-                'disponÃ­vel neste momento.'
+                'ℹ️ O atendimento humano não está ' +
+                'disponível neste momento.'
             );
         }
 
 
         return (
-            'ðŸ‘¤ Um atendente irÃ¡ falar consigo em breve.\n\n' +
+            '👤 Um atendente irá falar consigo em breve.\n\n' +
 
             `Obrigado por contactar a ${company.name}!`
         );
@@ -7518,7 +7539,7 @@ const quantity =
     ) {
 
         return (
-            'ðŸ˜Š De nada! Estamos sempre Ã  disposiÃ§Ã£o.\n\n' +
+            '😊 De nada! Estamos sempre à disposição.\n\n' +
 
             getMenuOptions(
                 company,
@@ -7545,7 +7566,7 @@ const quantity =
 
 
         return (
-            'ðŸ‘‹ AtÃ© logo!\n\n' +
+            '👋 Até logo!\n\n' +
 
             `Obrigado por entrar em contacto com ${company.name}.`
         );
@@ -7569,7 +7590,7 @@ const quantity =
 
 
         return (
-            'âŒ A operaÃ§Ã£o atual foi cancelada.\n\n' +
+            '❌ A operação atual foi cancelada.\n\n' +
 
             getMainMenu(
                 company,
@@ -7581,7 +7602,7 @@ const quantity =
 
     /**
      * =====================================================
-     * NÃƒO RECONHECIDO
+     * NÃO RECONHECIDO
      * =====================================================
      */
 
