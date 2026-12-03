@@ -29,6 +29,11 @@ const situations = {
         behavior: 'START_ORDER'
     },
 
+    FINALIZE_ORDER: {
+        intent: 'finalize_order',
+        behavior: 'FINALIZE_ORDER'
+    },
+
     SERVICE: {
         intent: 'services',
         behavior: 'SHOW_SERVICES'
@@ -100,6 +105,7 @@ const intentMap = {
     price: 'PRICE',
     menu: 'MENU',
     order: 'ORDER',
+    finalize_order: 'FINALIZE_ORDER',
     service: 'SERVICE',
     services: 'SERVICE',
     service_request: 'SERVICE_REQUEST',

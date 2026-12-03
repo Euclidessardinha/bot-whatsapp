@@ -274,10 +274,16 @@ function detectMissingProductTarget(
         );
 
 
-    const hasQuantity =
-        Number.isFinite(
-            Number(entities.quantity)
-        );
+    const rawQuantity =
+    entities.quantity;
+
+const hasQuantity =
+    rawQuantity !== null &&
+    rawQuantity !== undefined &&
+    rawQuantity !== '' &&
+    Number.isFinite(
+        Number(rawQuantity)
+    );
 
 
     if (

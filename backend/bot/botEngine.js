@@ -1785,10 +1785,59 @@ async function processMessage(
      */
 
     if (
-        conversationState &&
-        hasConversationExpired(
-            conversationState.updated_at
-        )
+    conversationState &&
+    hasConversationExpired(
+        conversationState.updated_at
+    )
+) {
+
+    const cart =
+        Array.isArray(context?.cart)
+            ? context.cart
+            : [];
+
+
+    const checkoutStartedAt =
+        context?.checkoutStartedAt;
+
+
+    const isActiveCheckout =
+        state === 'confirming_order' &&
+        cart.length > 0 &&
+        checkoutStartedAt;
+
+
+    let checkoutExpired =
+        false;
+
+
+    if (isActiveCheckout) {
+
+        const checkoutStart =
+            new Date(checkoutStartedAt);
+
+
+        const now =
+            new Date();
+
+
+        const checkoutAgeHours =
+            (
+                now.getTime() -
+                checkoutStart.getTime()
+            ) /
+            (1000 * 60 * 60);
+
+
+        checkoutExpired =
+            !Number.isFinite(checkoutAgeHours) ||
+            checkoutAgeHours >= 6;
+    }
+
+
+    if (
+        !isActiveCheckout ||
+        checkoutExpired
     ) {
 
         await clearConversationState(
@@ -1808,6 +1857,8 @@ async function processMessage(
         context =
             {};
     }
+}
+
 
 
     /**
@@ -2431,7 +2482,8 @@ const missingProductAmbiguity =
 if (
     missingProductAmbiguity &&
     missingProductAmbiguity.type ===
-        AMBIGUITY_TYPES.MISSING_PRODUCT_TARGET
+        AMBIGUITY_TYPES.MISSING_PRODUCT_TARGET &&
+    intelligence?.intent !== 'finalize_order'
 ) {
 
     console.log(
@@ -2445,7 +2497,6 @@ if (
 
     return null;
 }
-
     
     /**
  * =====================================================
@@ -5671,20 +5722,40 @@ if (
         }
 
 
+                console.log(
+            '🧪 DEBUG FINALIZACAO:',
+            {
+                rawMessage,
+                texto,
+                state,
+                intent,
+                behavior: intelligence?.behavior,
+                interpretedBehavior: intelligence?.interpretedBehavior,
+                productCandidate,
+                serviceCandidate,
+                compositeCartAction,
+                cartLength: Array.isArray(cart)
+                    ? cart.length
+                    : 'INVALID'
+            }
+        );
+
+
         if (
-    texto === '2' ||
-    texto === 'finalizar' ||
-    texto === 'terminar' ||
-    texto === 'pode confirmar' ||
-    texto === 'podes confirmar' ||
-    texto === 'pode finalizar' ||
-    texto === 'podes finalizar' ||
-    texto === 'quero finalizar' ||
-    texto === 'quero confirmar' ||
-    texto === 'pode fazer o pedido' ||
-    texto === 'pode mandar' ||
-    texto === 'pode fechar'
-) {
+            texto === '2' ||
+            intelligence?.behavior === 'FINALIZE_ORDER' ||
+            texto === 'finalizar' ||
+            texto === 'terminar' ||
+            texto === 'pode confirmar' ||
+            texto === 'podes confirmar' ||
+            texto === 'pode finalizar' ||
+            texto === 'podes finalizar' ||
+            texto === 'quero finalizar' ||
+            texto === 'quero confirmar' ||
+            texto === 'pode fazer o pedido' ||
+            texto === 'pode mandar' ||
+            texto === 'pode fechar'
+        ) {
 
             if (
                 cart.length === 0
@@ -5701,17 +5772,18 @@ if (
 
 
             await updateConversationState(
-                companyId,
-                conversationId,
+    companyId,
+    conversationId,
 
-                'confirming_order',
+    'confirming_order',
 
-                {
-                    cart,
-                    total
-                }
-            );
-
+    {
+        cart,
+        total,
+        checkoutStartedAt:
+            new Date().toISOString()
+    }
+);
 
             return (
                 `${formatCart(cart)}\n\n` +
@@ -5770,8 +5842,7 @@ if (
 
 
             return (
-                '❌ *Pedido cancelado.*\n\n' +
-                'Digite *Olá* para ver as opções disponíveis.'
+                '❌ *Pedido cancelado.*'
             );
         }
 
@@ -7216,19 +7287,14 @@ const quantity =
 
 
             return (
-                '✅ *Pedido confirmado com sucesso!*\n\n' +
+    '✅ *Pedido confirmado com sucesso!*\n\n' +
 
-                `${resumo}\n` +
+    `${resumo}\n` +
 
-                `💵 *Total: ${updatedOrder.total} MT*\n\n` +
+    `💵 *Total: ${updatedOrder.total} MT*\n\n` +
 
-                'Obrigado pelo seu pedido! 🙌\n\n' +
-
-                getMenuOptions(
-                    company,
-                    settings
-                )
-            );
+    'Obrigado pelo seu pedido! 🙌'
+);
         }
 
 
@@ -7245,8 +7311,7 @@ const quantity =
 
 
             return (
-                '❌ *Pedido cancelado.*\n\n' +
-                'Digite *Olá* para ver as opções disponíveis.'
+                '❌ *Pedido cancelado.*'
             );
         }
 

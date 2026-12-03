@@ -1359,23 +1359,34 @@ function isAddAction(text) {
      * Estruturas que representam consulta ou fluxo.
      */
 
-    const nonProductPatterns = [
+   const nonProductPatterns = [
 
-        /^(ver|mostrar|mostra|consultar|saber|conhecer|olhar)\b/,
+    /^(ver|mostrar|mostra|consultar|saber|conhecer|olhar)\b/,
 
-        /^(fazer|efetuar|realizar)\s+(um|uma)?\s*(pedido|compra)\b/,
+    /^(fazer|efetuar|realizar)\s+(um|uma)?\s*(pedido|compra)\b/,
 
-        /^(falar|conversar)\s+(com|com uma|com um)\b/,
+    /^(falar|conversar)\s+(com|com uma|com um)\b/,
 
-        /^(pedir)\s+(informação|informacoes|informações|ajuda)\b/,
+    /^(pedir)\s+(informação|informacoes|informações|ajuda)\b/,
 
-        /^(saber|ver)\s+(o|a|os|as)?\s*(menu|carrinho|total|preço|preco|valor)\b/,
+    /^(saber|ver)\s+(o|a|os|as)?\s*(menu|carrinho|total|preço|preco|valor)\b/,
 
-        /^(ver|mostrar|mostra)\s+(o|a|os|as)?\s*(serviço|servicos|serviços)\b/,
+    /^(ver|mostrar|mostra)\s+(o|a|os|as)?\s*(serviço|servicos|serviços)\b/,
 
-        /^(fazer|efetuar|realizar)\s+(uma|um)?\s*(solicitação|solicitacao|orçamento|orcamento)\b/
+    /^(fazer|efetuar|realizar)\s+(uma|um)?\s*(solicitação|solicitacao|orçamento|orcamento)\b/,
 
-    ];
+    // FINALIZAÇÃO DO PEDIDO
+    /^(finalizar|finalizo|finalizar o pedido|finalizar pedido)\b/,
+
+    /^(confirmar|confirmo|confirmar o pedido|confirmar pedido)\b/,
+
+    /^(fechar|fecho|fechar o pedido|fechar pedido)\b/,
+
+    /^(concluir|concluo|concluir o pedido|concluir pedido)\b/,
+
+    /^(fazer|efetuar|realizar)\s+(o|um|uma)?\s*(pedido|compra)\b/
+
+];
 
 
     if (
@@ -3206,6 +3217,19 @@ function detectBehavior({
     ) {
 
         return 'show_services';
+
+    }
+
+
+        /**
+     * FINALIZAÇÃO DO PEDIDO
+     */
+
+    if (
+        intent === 'FINALIZE_ORDER'
+    ) {
+
+        return 'finalize_order';
 
     }
 

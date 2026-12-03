@@ -934,7 +934,105 @@ const INTENTS = {
 
         'quero parar o pedido',
         'quero parar a solicitacao'
-    ]
+    ],
+
+
+    // ----------------------------------------------
+    // FINALIZAÇÃO DO PEDIDO
+    // ----------------------------------------------
+
+    FINALIZE_ORDER: [
+
+    // ----------------------------------------------
+    // FINALIZAÇÃO EXPLÍCITA
+    // ----------------------------------------------
+
+    'finalizar',
+    'finalizar o pedido',
+
+    'quero finalizar',
+    'quero finalizar o pedido',
+
+    'concluir',
+    'concluir o pedido',
+
+    'quero concluir',
+    'quero concluir o pedido',
+
+    'fechar o pedido',
+    'quero fechar o pedido',
+
+        'pode finalizar',
+    'pode finalizar o pedido',
+
+    'pode concluir',
+    'pode concluir o pedido',
+
+    // ----------------------------------------------
+    // CONFIRMAÇÃO DO PEDIDO
+    // ----------------------------------------------
+
+    'confirmar',
+    'confirmar pedido',
+    'confirmar o pedido',
+
+    'quero confirmar',
+    'quero confirmar o pedido',
+
+    'queria confirmar',
+    'queria confirmar o pedido',
+
+    'pode confirmar',
+    'pode confirmar o pedido',
+
+    'vamos confirmar',
+    'vamos confirmar o pedido',
+
+    'confirmo',
+    'confirmo o pedido',
+
+
+    // ----------------------------------------------
+    // FINALIZAÇÃO EM LINGUAGEM NATURAL
+    // ----------------------------------------------
+
+    'é só isso',
+    'é só isso que eu quero',
+    'é só isso mesmo',
+
+    'só isso',
+    'só quero isso',
+    'só vou querer isso',
+    'vou querer só isso',
+    'quero só isso',
+
+    'é tudo',
+    'é tudo isso',
+    'isso é tudo',
+    'isso é tudo que eu quero',
+    'isso é tudo que vou querer',
+
+    'por mim é só isso',
+    'para mim é só isso',
+
+    'já está',
+    'já está tudo',
+    'está tudo',
+    'está tudo certo',
+
+    'já chega',
+
+    'pode fechar',
+    'pode fechar o pedido',
+
+    'vamos fechar',
+    'vamos fechar o pedido',
+
+    'pode mandar',
+    'pode mandar o pedido',
+
+    'pode fazer o pedido'
+]
 };
 
 
@@ -1081,6 +1179,8 @@ function detectIntent(message) {
     const priority = [
 
         'CANCEL',
+
+        'FINALIZE_ORDER',
 
         'SERVICE_REQUEST',
 
