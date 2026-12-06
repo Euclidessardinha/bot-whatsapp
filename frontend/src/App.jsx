@@ -25,7 +25,7 @@ import Onboarding from './pages/Onboarding';
 import Download from './pages/Download';
 import Admin from './pages/Admin';
 import Informacoes from './pages/Informacoes';
-
+import Landing from './pages/Landing/Landing';
 
 function App() {
 
@@ -300,7 +300,12 @@ function App() {
 />
 
 
-                    
+
+                 <Route
+    path="/landing"
+    element={<Landing />}
+/>   
+
 
 
                 {/* =================================================
