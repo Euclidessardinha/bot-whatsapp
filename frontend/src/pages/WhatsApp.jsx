@@ -14,6 +14,9 @@ export default function WhatsApp() {
     const [loading, setLoading] = useState(true);
     const [creating, setCreating] = useState(false);
     const [actionLoading, setActionLoading] = useState({});
+
+    const [deleteLoading, setDeleteLoading] = useState({});
+
     const [error, setError] = useState('');
     const [notice, setNotice] = useState('');
 
@@ -452,6 +455,92 @@ setPairingCodes((current) => ({
         }
     };
 
+
+    // =========================================================
+// APAGAR SESSÃO
+// =========================================================
+
+const deleteSession = async (sessionName) => {
+    const confirmed = window.confirm(
+        'Tem certeza que deseja apagar esta sessão do WhatsApp?\n\n' +
+        'A conexão e os dados de autenticação desta sessão serão removidos.\n\n' +
+        'Os dados da empresa, produtos, serviços, informações e pedidos NÃO serão apagados.'
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        setDeleteLoading((current) => ({
+            ...current,
+            [sessionName]: true,
+        }));
+
+        setError('');
+        setNotice('');
+
+        const data = await apiRequest(
+            `/api/whatsapp/sessions/${encodeURIComponent(
+                sessionName
+            )}`,
+            {
+                method: 'DELETE',
+            }
+        );
+
+        // Remover imediatamente da lista
+        setSessions((current) =>
+            current.filter(
+                (item) =>
+                    item.session_name !== sessionName
+            )
+        );
+
+        // Remover QR Code da memória da interface
+        setQrCodes((current) => {
+            const updated = { ...current };
+            delete updated[sessionName];
+            return updated;
+        });
+
+        // Remover código de emparelhamento
+        setPairingCodes((current) => {
+            const updated = { ...current };
+            delete updated[sessionName];
+            return updated;
+        });
+
+        // Remover número digitado
+        setPhoneNumbers((current) => {
+            const updated = { ...current };
+            delete updated[sessionName];
+            return updated;
+        });
+
+        setNotice(
+            data.message ||
+                'Sessão apagada com sucesso.'
+        );
+    } catch (err) {
+        console.error(
+            'Erro ao apagar sessão:',
+            err
+        );
+
+        setError(
+            err.message ||
+                'Não foi possível apagar a sessão.'
+        );
+    } finally {
+        setDeleteLoading((current) => ({
+            ...current,
+            [sessionName]: false,
+        }));
+    }
+};
+
+
     // =========================================================
     // COPIAR CÓDIGO
     // =========================================================
@@ -708,13 +797,20 @@ setPairingCodes((current) => ({
                             );
 
                         const busy =
-                            Boolean(
-                                actionLoading[
-                                    item.session_name
-                                ]
-                            );
+    Boolean(
+        actionLoading[
+            item.session_name
+        ]
+    );
 
-                        const pairingBusy =
+const deleteBusy =
+    Boolean(
+        deleteLoading[
+            item.session_name
+        ]
+    );
+
+const pairingBusy =
                             Boolean(
                                 pairingLoading[
                                     item.session_name
@@ -896,76 +992,98 @@ setPairingCodes((current) => ({
                                 )}
 
                                 {/* AÇÕES */}
-                                <div className="whatsapp-session-actions">
-                                    {item.status ===
-                                    'connected' ? (
-                                        <button
-                                            type="button"
-                                            className="whatsapp-stop-button"
-                                            onClick={() =>
-                                                stopSession(
-                                                    item.session_name
-                                                )
-                                            }
-                                            disabled={busy}
-                                        >
-                                            {busy
-                                                ? 'A parar...'
-                                                : 'Parar conexão'}
-                                        </button>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            className="whatsapp-connect-button"
-                                            onClick={() =>
-                                                startSession(
-                                                    item.session_name
-                                                )
-                                            }
-                                            disabled={
-                                                busy ||
-                                                item.status ===
-                                                    'qr' ||
-                                                item.status ===
-                                                    'pairing_code' ||
-                                                item.status ===
-                                                    'authenticated'
-                                            }
-                                        >
-                                            {busy
-                                                ? 'A processar...'
-                                                : item.status ===
-                                                  'qr'
-                                                ? 'Aguardando leitura'
-                                                : item.status ===
-                                                  'authenticated'
-                                                ? 'A autenticar...'
-                                                : item.status ===
-                                                  'pairing_code'
-                                                ? 'Aguardando confirmação'
-                                                : item.status ===
-                                                  'loading'
-                                                ? 'A iniciar...'
-                                                : 'Iniciar conexão'}
-                                        </button>
-                                    )}
+<div className="whatsapp-session-actions">
+    {item.status ===
+    'connected' ? (
+        <button
+            type="button"
+            className="whatsapp-stop-button"
+            onClick={() =>
+                stopSession(
+                    item.session_name
+                )
+            }
+            disabled={
+                busy ||
+                deleteBusy
+            }
+        >
+            {busy
+                ? 'A parar...'
+                : 'Parar conexão'}
+        </button>
+    ) : (
+        <button
+            type="button"
+            className="whatsapp-connect-button"
+            onClick={() =>
+                startSession(
+                    item.session_name
+                )
+            }
+            disabled={
+                busy ||
+                deleteBusy ||
+                item.status ===
+                    'qr' ||
+                item.status ===
+                    'pairing_code' ||
+                item.status ===
+                    'authenticated'
+            }
+        >
+            {busy
+                ? 'A processar...'
+                : item.status ===
+                  'qr'
+                ? 'Aguardando leitura'
+                : item.status ===
+                  'authenticated'
+                ? 'A autenticar...'
+                : item.status ===
+                  'pairing_code'
+                ? 'Aguardando confirmação'
+                : item.status ===
+                  'loading'
+                ? 'A iniciar...'
+                : 'Iniciar conexão'}
+        </button>
+    )}
 
-                                    <button
-                                        type="button"
-                                        className="whatsapp-secondary-button"
-                                        onClick={() =>
-                                            loadSessions(
-                                                false
-                                            )
-                                        }
-                                        disabled={
-                                            loading ||
-                                            busy
-                                        }
-                                    >
-                                        Atualizar estado
-                                    </button>
-                                </div>
+    <button
+        type="button"
+        className="whatsapp-secondary-button"
+        onClick={() =>
+            loadSessions(false)
+        }
+        disabled={
+            loading ||
+            busy ||
+            deleteBusy
+        }
+    >
+        Atualizar estado
+    </button>
+
+    <button
+        type="button"
+        className="whatsapp-delete-button"
+        onClick={() =>
+            deleteSession(
+                item.session_name
+            )
+        }
+        disabled={
+            busy ||
+            pairingBusy ||
+            deleteBusy
+        }
+    >
+        {deleteBusy
+            ? 'A apagar...'
+            : '🗑️ Apagar sessão'}
+    </button>
+</div>
                             </div>
                         );
                     })}

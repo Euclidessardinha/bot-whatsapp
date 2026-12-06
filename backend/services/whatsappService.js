@@ -451,6 +451,54 @@ async function getAllWhatsappSessions() {
 }
 
 
+async function deleteWhatsappSession(
+    companyId,
+    sessionName
+) {
+    if (
+        !companyId ||
+        !sessionName
+    ) {
+        throw new Error(
+            'Empresa e nome da sessão são obrigatórios.'
+        );
+    }
+
+    const {
+        data,
+        error
+    } = await supabase
+        .from('whatsapp_sessions')
+        .delete()
+        .eq(
+            'company_id',
+            companyId
+        )
+        .eq(
+            'session_name',
+            sessionName
+        )
+        .select()
+        .maybeSingle();
+
+    if (error) {
+        console.error(
+            '❌ Erro ao apagar sessão:',
+            error
+        );
+        throw error;
+    }
+
+    if (!data) {
+        throw new Error(
+            'Sessão não encontrada ou não pertence à empresa.'
+        );
+    }
+
+    return data;
+}
+
+
 /**
  * =========================================================
  * EXPORTAÇÕES
@@ -463,5 +511,6 @@ module.exports = {
     createWhatsappSession,
     updateWhatsappSessionStatus,
     updateWhatsappSessionAutoConnect,
-    updateWhatsappSessionPhone
+    updateWhatsappSessionPhone,
+    deleteWhatsappSession
 };

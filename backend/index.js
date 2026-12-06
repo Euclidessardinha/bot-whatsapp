@@ -28,7 +28,8 @@ const {
     createWhatsappSession,
     updateWhatsappSessionStatus,
     updateWhatsappSessionPhone,
-    updateWhatsappSessionAutoConnect
+    updateWhatsappSessionAutoConnect,
+    deleteWhatsappSession
 } = require('./services/whatsappService');
 
 const {
@@ -39,6 +40,7 @@ const {
     startSession,
     requestSessionPairingCode,
     stopSession,
+    deleteSession,
     getSession,
     getAllSessions
 } = require('./services/whatsappSessionManager');
@@ -1855,6 +1857,65 @@ app.post(
 
                 message:
                     'Não foi possível desligar a sessão.'
+            });
+        }
+    }
+);
+
+
+app.delete(
+    '/api/whatsapp/sessions/:sessionName',
+    async (req, res) => {
+        try {
+            const {
+                sessionName
+            } = req.params;
+
+            const ownedSession =
+                await getOwnedSession(
+                    req.companyId,
+                    sessionName
+                );
+
+            if (!ownedSession) {
+                return res.status(404).json({
+                    success: false,
+                    message:
+                        'Sessão não encontrada.'
+                });
+            }
+
+            // 1. Destruir cliente WhatsApp
+            //    e apagar credenciais LocalAuth
+            await deleteSession(
+                sessionName
+            );
+
+            // 2. Apagar SOMENTE o registro
+            //    dessa sessão da empresa
+            await deleteWhatsappSession(
+                req.companyId,
+                sessionName
+            );
+
+            return res.json({
+                success: true,
+                message:
+                    'Sessão apagada com sucesso.',
+                session_name:
+                    sessionName
+            });
+
+        } catch (error) {
+            console.error(
+                '❌ Erro ao apagar sessão:',
+                error
+            );
+
+            return res.status(500).json({
+                success: false,
+                message:
+                    'Não foi possível apagar a sessão.'
             });
         }
     }

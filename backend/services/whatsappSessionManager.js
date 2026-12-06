@@ -8,6 +8,9 @@ const QRCode = require('qrcode');
 
 const { exec } = require('child_process');
 
+const fs = require('fs/promises');
+const path = require('path');
+
 const {
     getCompanyBySession,
     updateWhatsappSessionStatus,
@@ -586,7 +589,10 @@ async function startSession(
 
         lastDisconnectReason: null,
 
-        authFailure: null
+        authFailure: null,
+
+        isBeingDeleted: false
+
     };
 
 
@@ -1073,6 +1079,14 @@ const logSessionDiagnostics = (eventName) => {
         console.log(
             `🔄 Reconexão automática agendada para ${sessionName}...`
         );
+
+
+        if (session.isBeingDeleted) {
+    console.log(
+        `🗑️ Sessão ${sessionName} está sendo apagada. Reconexão automática cancelada.`
+    );
+    return;
+}
 
 
         setTimeout(
@@ -1565,6 +1579,72 @@ async function stopSession(
 }
 
 
+async function deleteSession(
+    sessionName
+) {
+    const session =
+        sessions.get(sessionName);
+
+    const authPath =
+        path.resolve(
+            '.wwebjs_auth',
+            `session-${sessionName}`
+        );
+
+    try {
+        if (session) {
+            session.isBeingDeleted = true;
+
+            if (session.client) {
+                try {
+                    await session.client.destroy();
+                } catch (error) {
+                    console.warn(
+                        `⚠️ Erro ao destruir cliente ${sessionName}:`,
+                        error.message
+                    );
+                }
+
+                session.client = null;
+            }
+
+            sessions.delete(
+                sessionName
+            );
+        }
+
+        try {
+            await fs.rm(
+                authPath,
+                {
+                    recursive: true,
+                    force: true
+                }
+            );
+
+            console.log(
+                `🗑️ Autenticação LocalAuth removida: ${authPath}`
+            );
+        } catch (error) {
+            console.warn(
+                `⚠️ Não foi possível remover LocalAuth de ${sessionName}:`,
+                error.message
+            );
+        }
+
+        return true;
+
+    } catch (error) {
+        console.error(
+            `❌ Erro ao apagar sessão ${sessionName}:`,
+            error
+        );
+
+        throw error;
+    }
+}
+
+
 // =====================================================
 // OBTER UMA SESSÃO
 // =====================================================
@@ -1603,6 +1683,8 @@ module.exports = {
     requestSessionPairingCode,
 
     stopSession,
+
+    deleteSession,
 
     getSession,
 

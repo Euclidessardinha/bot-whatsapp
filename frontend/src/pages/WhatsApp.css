@@ -1068,6 +1068,75 @@
     color: #ff858f;
 }
 
+
+.whatsapp-delete-button {
+    min-height: 39px;
+    box-sizing: border-box;
+
+    padding: 0 14px;
+
+    border: 1px solid rgba(255, 82, 96, 0.30);
+    border-radius: 9px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255, 82, 96, 0.13),
+            rgba(255, 82, 96, 0.055)
+        );
+
+    color: #ff858f;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 5px 16px rgba(255, 82, 96, 0.055);
+
+    transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+
+.whatsapp-delete-button:hover:not(:disabled) {
+    transform: translateY(-1px);
+
+    border-color: rgba(255, 82, 96, 0.52);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255, 82, 96, 0.19),
+            rgba(255, 82, 96, 0.08)
+        );
+
+    color: #ffadb4;
+
+    box-shadow:
+        0 8px 21px rgba(255, 82, 96, 0.11);
+}
+
+.whatsapp-delete-button:active:not(:disabled) {
+    transform: translateY(0);
+
+    box-shadow:
+        0 4px 12px rgba(255, 82, 96, 0.07);
+}
+
+.whatsapp-delete-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+
 .whatsapp-stop-button:hover:not(:disabled) {
     transform: translateY(-1px);
 
@@ -1220,6 +1289,7 @@
 .whatsapp-refresh-button:focus-visible,
 .whatsapp-stop-button:focus-visible,
 .whatsapp-secondary-button:focus-visible,
+.whatsapp-delete-button:focus-visible,
 .whatsapp-pairing-code button:focus-visible {
     outline: 2px solid rgba(37, 211, 102, 0.75);
     outline-offset: 2px;
@@ -1413,6 +1483,7 @@
     .whatsapp-refresh-button,
     .whatsapp-stop-button,
     .whatsapp-secondary-button,
+    .whatsapp-delete-button,
     .whatsapp-spinner {
         animation: none;
         transition: none;
